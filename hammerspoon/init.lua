@@ -301,7 +301,16 @@ local function privateFileTyper(path)
 end
 
 hs.hotkey.bind({}, "f14", privateFileTyper("hammerspoon/address.txt")) -- hk5
-hs.hotkey.bind({}, "f13", typer("🔮-lens"))                        -- hk6
+-- Open the Google Doc link on the clipboard in gvim (~/repos/gvim, vim-mode Docs editor).
+local function openClipboardInGvim()
+  local link = (hs.pasteboard.getContents() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  if not link:match("^https://docs%.google%.com/document/d/") then
+    return hs.alert.show("clipboard isn't a Google Docs link")
+  end
+  local encoded = link:gsub("[^%w%-_%.~]", function(c) return string.format("%%%02X", string.byte(c)) end)
+  hs.urlevent.openURL("http://docvim.localhost/open?url=" .. encoded)
+end
+hs.hotkey.bind({}, "f13", openClipboardInGvim)                   -- hk6
 -- hk7 is Wispr push-to-talk. Wispr's event tap still sees F20; this no-op just swallows it so
 -- iTerm doesn't type F20's escape sequence into the terminal.
 hs.hotkey.bind({}, "f20", function() end)                         -- hk7

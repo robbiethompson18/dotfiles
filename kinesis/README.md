@@ -9,6 +9,7 @@ Mirror of the keyboard's v-Drive. The keyboard only sends plain keys; behavior l
   `dotfiles-private/hammerspoon/address.txt`
 - hk7 (F20) is Wispr Flow push-to-talk, bound in Wispr's own settings; Hammerspoon binds F20 to a
   no-op so the key never reaches apps (iTerm would type F20's escape sequence)
+- hk6 (F13) opens the Google Docs link on the clipboard in gvim (`http://docvim.localhost`)
 - caps → esc, right space → Shift+F9 (Hammerspoon Hyper mode)
 
 Edit, then push:
