@@ -82,6 +82,7 @@ Caddy-routed apps (have a `*.localhost` hostname):
 | 7105 | `neel-bench.localhost`                      | `~/repos/metamodel-socratic-quizzes` (`python3 -m http.server 7105 --bind 127.0.0.1 --directory viewers/neel-bench`; NCRI vs ECI) |
 | 7106 | `gepa-inspect.localhost`                    | `~/repos/gepa-inspect` (`uv run inspect view --log-dir logs --port 7106 --host 127.0.0.1`; GEPA rollouts + reflections) |
 | 7107 | `voice-coach.localhost`                     | `~/repos/voice-coach` (Vite, port pinned in `vite.config.ts`; pitch-matching trainer) |
+| 7108 | `docvim.localhost`, `gvim.localhost`        | `~/repos/gvim` (launchd `com.robbie.gvim`; edit Google Docs as markdown in vim; Chrome shortcut `@gvim`) |
 | 7327 | `tinydiff.localhost`                        | `~/repos/tiny-diff`        |
 | 8765 | `cognitive.localhost`                       | `~/repos/cognitive-tests`  |
 | 8766 | `silkworm-aws-resource-dashboard.localhost` | `~/repos/silkworm`         |
