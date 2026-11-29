@@ -43,6 +43,15 @@ mechanism → consequence → suggested fix.
 - **While writing code** if a decision or implementation is hard and you're uncertain.
 
 
+## Triage: Codex is a pedant
+
+Codex flags every race and failure path it can imagine, at P1/P2, with the same urgency whether it
+can happen on a personal blog or not. Robbie's rule: you're the judge, not Codex. Fix what has a
+real-world consequence at this project's scale (security holes a real person could use, wrong
+data, broken flows); drop obscure edge cases (two requests racing within milliseconds, a send
+failing exactly between two writes, hypothetical future callers) without fixing them or dragging
+Robbie through them. When you report, say in one line which findings you dropped and why.
+
 ## `--fix`: rules that make it safe
 
 Codex writing is **opt-in per invocation** and never the default.
