@@ -278,11 +278,6 @@ hyperMode:bind("", "U", function()
   hyperMode:exit()
   openCorePR()
 end)
--- Blog drafts index, served by the local blog dev server through Caddy.
-hyperMode:bind("", "B", function()
-  hyperMode:exit()
-  hs.urlevent.openURLWithBundle("http://robbiewmthompson.localhost/blog/drafts/", "com.google.Chrome")
-end)
 
 --------------------------------------------------------------------------------
 -- KINESIS MACRO KEYS (hk1-4 send F16-F19; full hk map in kinesis/README.md)
@@ -292,7 +287,6 @@ local function typer(text) return function() hs.eventtap.keyStrokes(text) end en
 
 hs.hotkey.bind({}, "f16", typer("robbiethompson2018@gmail.com"))  -- hk1
 hs.hotkey.bind({}, "f17", typer("rob0the0nerd@gmail.com"))        -- hk2
-hs.hotkey.bind({}, "f18", typer("robbie@asymmetricsecurity.com")) -- hk3
 hs.hotkey.bind({}, "f19", openCounterfactualPR)                   -- hk4
 -- This repo is public, so the home address lives in dotfiles-private and is read on each press.
 local function privateFileTyper(path)
@@ -305,7 +299,11 @@ local function privateFileTyper(path)
   end
 end
 
-hs.hotkey.bind({}, "f14", privateFileTyper("hammerspoon/address.txt")) -- hk5
+hs.hotkey.bind({}, "f18", privateFileTyper("hammerspoon/address.txt")) -- hk3
+-- Blog drafts index, served by the local blog dev server through Caddy.
+hs.hotkey.bind({}, "f14", function()                              -- hk5
+  hs.urlevent.openURLWithBundle("http://robbiewmthompson.localhost/blog/drafts/", "com.google.Chrome")
+end)
 -- Open the Google Doc link on the clipboard in gvim (~/repos/gvim, vim-mode Docs editor).
 local function openClipboardInGvim()
   local link = (hs.pasteboard.getContents() or ""):gsub("^%s+", ""):gsub("%s+$", "")
