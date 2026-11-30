@@ -278,6 +278,11 @@ hyperMode:bind("", "U", function()
   hyperMode:exit()
   openCorePR()
 end)
+-- Blog drafts index, served by the local blog dev server through Caddy.
+hyperMode:bind("", "B", function()
+  hyperMode:exit()
+  hs.urlevent.openURLWithBundle("http://robbiewmthompson.localhost/blog/drafts/", "com.google.Chrome")
+end)
 
 --------------------------------------------------------------------------------
 -- KINESIS MACRO KEYS (hk1-4 send F16-F19; full hk map in kinesis/README.md)
