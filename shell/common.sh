@@ -13,7 +13,9 @@ alias ls="ls -a"
 # settings.json), so /model and /config write to the per-profile file instead of the
 # shared one. See docs/claude-settings.md. .zshrc redefines this alias on macOS to add
 # --chrome; keep the two in sync.
-alias claude="claude --dangerously-skip-permissions --settings \$HOME/repos/dotfiles/claude/settings.json" #without chrome on the portable version
+# claude-trusted (bin/) pre-accepts the per-folder trust and external-imports dialogs, then
+# execs claude.
+alias claude="claude-trusted --dangerously-skip-permissions --settings \$HOME/repos/dotfiles/claude/settings.json" #without chrome on the portable version
 alias codex="codex --yolo --search"
 alias clp="claude"        # personal-account claude (~/.claude)
 alias clpr="claude --resume"

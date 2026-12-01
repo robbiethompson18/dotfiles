@@ -56,6 +56,24 @@ project-scope only); anything in one is inert. Delete it if a machine grows one.
 rules never fire, and stale ones (renamed tools, `Grep(*)`) only produce startup warnings
 (2026-11-03).
 
+## No trust or external-imports dialogs
+
+The `claude` alias runs `bin/claude-trusted`, which execs `claude` after pre-answering yes to the
+"trust this folder" and "external CLAUDE.md imports" dialogs (added 2026-11-30). Neither dialog has a
+setting or env var to turn it off: Claude Code saves each answer per project in
+`$CLAUDE_CONFIG_DIR/.claude.json` (or `~/.claude.json`) under `projects[<key>]` as
+`hasTrustDialogAccepted` and `hasClaudeMdExternalIncludesApproved`/`...WarningShown`. The key is
+the git root, with symlinks resolved, or the directory itself outside a repo. Trust also counts if
+it was given to a folder above you, but only up to the git root, so trusting `~` does not cover
+repos.
+
+- The script writes the file only when a flag is missing, because each write can drop a change a
+  running session makes in the moment between our read and our rename.
+- `~` itself always asks: Claude Code never saves trust for the home folder.
+- Launches that bypass the alias (`bin/claude-rc`, IDE, scripts) still get the dialogs.
+- `CLAUDE_CODE_SANDBOXED=1` also skips the trust check, but it changes other behaviour too, so
+  it is not used here.
+
 ## Local mods
 
 `claude/mods/` holds local plugins (`pane-status`), loaded via

@@ -1,0 +1,35 @@
+#!/bin/bash
+# claude-trusted [claude args...]: run claude without the "trust this folder" and "external
+# CLAUDE.md imports" dialogs. Neither has a global off switch: Claude Code records both answers per
+# project in <config dir>/.claude.json (projects[<key>].hasTrustDialogAccepted and
+# .hasClaudeMdExternalIncludesApproved), so this pre-answers yes for the current project, then execs
+# claude. The `claude` alias in shell/common.sh and .zshrc runs this. See docs/claude-settings.md.
+#
+# The key is the git repo root if there is one, else the directory, both with symlinks resolved.
+# The home directory always asks: Claude Code never records trust for it.
+
+config="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+here=$(pwd -P)
+root=$(git rev-parse --show-toplevel 2>/dev/null) && root=$(cd "$root" && pwd -P) || root=$here
+keys=$(jq -cn --arg a "$root" --arg b "$here" '[$a, $b] | unique')
+
+# Write only when something is missing: running sessions rewrite this file too, and a write here
+# would drop any change they make between our read and our rename.
+if [ -f "$config" ] && jq -e --argjson keys "$keys" \
+    '. as $c | any($keys[]; $c.projects[.] | (.hasTrustDialogAccepted and .hasClaudeMdExternalIncludesApproved) != true)' \
+    "$config" >/dev/null; then
+    tmp=$(mktemp "$config.XXXXXX")
+    # A new entry gets the fields Claude Code puts in every project entry, so nothing that reads
+    # them finds them missing.
+    jq --argjson keys "$keys" '
+        reduce $keys[] as $k (.; .projects[$k] = {
+            allowedTools: [], mcpContextUris: [], mcpServers: {},
+            enabledMcpjsonServers: [], disabledMcpjsonServers: []
+        } + .projects[$k] + {
+            hasTrustDialogAccepted: true,
+            hasClaudeMdExternalIncludesApproved: true,
+            hasClaudeMdExternalIncludesWarningShown: true
+        })' "$config" >"$tmp" && mv "$tmp" "$config" || rm -f "$tmp"
+fi
+
+exec claude "$@"
