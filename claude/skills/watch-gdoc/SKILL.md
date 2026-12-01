@@ -71,13 +71,19 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    one line per Docs paragraph, `\` escapes, and `⟦…⟧` / `⟪…⟫` placeholders that must stay
    byte-identical (the server rejects a push that changes them). A new footnote is `^[note text]`
    right after the word it annotates (plain text, no formatting); after the push it becomes a
-   `⟦footnote N: … · fn:…⟧` placeholder. You can't create comments, images or tables: if a note
-   asks for one, leave the note in place and say in the report what you'd put there.
-7. **Push:** `$G push "$F"`. It merges with any edits Robbie made since your pull. Exit 2 means a
+   `⟦footnote N: … · fn:…⟧` placeholder. You can't create images or tables: if a note asks
+   for one, leave the note in place and say in the report what you'd put there.
+7. **Comments.** When a note asks for a comment, post one with
+   `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<the passage it's about>"`, then
+   delete the note. The prefix is mandatory (comments go out under Robbie's account to everyone
+   on the doc). Comments are unanchored, a Drive API limit: Docs lists them in the comments panel,
+   not in the margin next to the text, so the `--quote` (a short exact snippet) is how a reader
+   finds the spot. Plain text only; keep it as short as the content allows.
+8. **Push:** `$G push "$F"`. It merges with any edits Robbie made since your pull. Exit 2 means a
    real conflict: `$F` now has `<<<<<<<` markers. Resolve them by keeping his text and re-applying
    your edit, then push again. `server rejected the edit` means you broke the dialect or a
    placeholder: fix it and push again.
-8. **Report** one line per note or placeholder and the typo fixes as `old → new`, or
+9. **Report** one line per note or placeholder and the typo fixes as `old → new`, or
    `nothing to fix`. Keep going; the report is for the final summary when you stop.
 
 **His edits can collide with yours.** If the same fix gets undone three passes running, he meant
