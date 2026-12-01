@@ -54,8 +54,11 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    `@claudereviewer` are not `@c` notes. Placeholders: `XX`, `TK`, `???`, `N%`, `x months`-style
    blanks, `[link]`, `[cite]`, `[number]`, `(source?)` and similar. Typos: in the lines that changed
    since the last pass (the whole doc on the first pass).
-2. **The paragraph he's mid-way through** (one that changed this pass and ends in an unfinished
-   sentence) is off-limits for typos and placeholders. `@c` notes there are still fair game.
+2. **Only touch finished paragraphs.** Fix typos and fill placeholders only in a paragraph that
+   ends in sentence-ending punctuation and didn't change in this pass's pull (diff against
+   `$F.prev`). A paragraph he edited since the last pass is one he's actively typing in: editing
+   it races his keystrokes into a merge conflict in his editor. Pick it up on a later pass once it
+   has settled. `@c` notes are the exception: handle them wherever they are.
 3. **`@c` notes.** Do exactly what each asks and nothing more. When he asks for a number, research
    it properly and give it without hedging. Then delete the note text, including the parentheses
    or brackets around it, and keep anything you wrote. No done markers: the doc is often shared,
@@ -64,12 +67,12 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    `[text](url)`. If you can't tell what one wants, leave it and say so in the report.
 5. **Typos.** Only real misspellings, doubled words, wrong homophones and clear agreement slips.
    Never change style, word choice, US/UK spelling or his deliberate casual spellings.
-6. **Things the format can't do.** The file is gvim's markdown dialect
-   (`~/repos/gvim/docs/markdown-format.md`): one line per Docs paragraph, `\` escapes before
-   `* [ ] \`, and `⟦…⟧` / `⟪…⟫` placeholders that must stay byte-identical (the server rejects a
-   push that changes them). You can't create footnotes, comments, images or tables. If a note asks
-   for one (e.g. `@c footnote: …`), leave the note in place and say in the report what you'd put
-   there.
+6. **The format.** The file is gvim's markdown dialect (`~/repos/gvim/docs/markdown-format.md`):
+   one line per Docs paragraph, `\` escapes, and `⟦…⟧` / `⟪…⟫` placeholders that must stay
+   byte-identical (the server rejects a push that changes them). A new footnote is `^[note text]`
+   right after the word it annotates (plain text, no formatting); after the push it becomes a
+   `⟦footnote N: … · fn:…⟧` placeholder. You can't create comments, images or tables: if a note
+   asks for one, leave the note in place and say in the report what you'd put there.
 7. **Push:** `$G push "$F"`. It merges with any edits Robbie made since your pull. Exit 2 means a
    real conflict: `$F` now has `<<<<<<<` markers. Resolve them by keeping his text and re-applying
    your edit, then push again. `server rejected the edit` means you broke the dialect or a
