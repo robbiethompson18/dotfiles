@@ -73,17 +73,24 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    right after the word it annotates (plain text, no formatting); after the push it becomes a
    `⟦footnote N: … · fn:…⟧` placeholder. You can't create images or tables: if a note asks
    for one, leave the note in place and say in the report what you'd put there.
-7. **Comments.** When a note asks for a comment, post one with
+7. **Local notes (`// ` lines).** A buffer line starting with `// ` is a gvim-only note: the
+   server keeps it out of Docs, so James never sees it. Robbie may put `@c` notes there
+   (`// @c is this right?`). This is the default channel for anything that's for Robbie, not the
+   doc: answers, caveats, "here's what I'd write". Reply with `// claude: …` lines directly under
+   his note (one line per paragraph), and leave his note in place: a `// @c` note that already
+   has a `// claude:` reply below it is handled. Never fix typos in `//` lines.
+8. **Docs comments** only when Robbie asks for a real Google Docs comment (visible to everyone),
+   post one with
    `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<the passage it's about>"`, then
    delete the note. The prefix is mandatory (comments go out under Robbie's account to everyone
    on the doc). Comments are unanchored, a Drive API limit: Docs lists them in the comments panel,
    not in the margin next to the text, so the `--quote` (a short exact snippet) is how a reader
    finds the spot. Plain text only; keep it as short as the content allows.
-8. **Push:** `$G push "$F"`. It merges with any edits Robbie made since your pull. Exit 2 means a
+9. **Push:** `$G push "$F"`. It merges with any edits Robbie made since your pull. Exit 2 means a
    real conflict: `$F` now has `<<<<<<<` markers. Resolve them by keeping his text and re-applying
    your edit, then push again. `server rejected the edit` means you broke the dialect or a
    placeholder: fix it and push again.
-9. **Report** one line per note or placeholder and the typo fixes as `old → new`, or
+10. **Report** one line per note or placeholder and the typo fixes as `old → new`, or
    `nothing to fix`. Keep going; the report is for the final summary when you stop.
 
 **His edits can collide with yours.** If the same fix gets undone three passes running, he meant
