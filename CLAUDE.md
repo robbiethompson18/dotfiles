@@ -17,3 +17,10 @@ the global Claude Code config (symlinked to `~/.claude/CLAUDE.md` by `bin/setup-
 ## Tests
 
 Don't write tests in this repo. It's too small for them to pay off; verify changes by running them.
+
+## Skills
+
+Never set `disable-model-invocation: true` on a skill in `claude/skills/`; guard a skill with "Only
+when Robbie runs /name" in its description instead. The flag hides the skill from the model's skill
+list, so only `/name` at the very start of a message runs it, and on 2026-12-02 Claude Code failed
+to recognise a mid-sentence "good to /rt?" at all.
