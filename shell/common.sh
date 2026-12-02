@@ -30,13 +30,6 @@ alias clpf="claude --resume --fork-session"
 alias clr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude"
 alias clrr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume"
 alias clrf="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume --fork-session"
-# OLD Redwood-org Claude, billed to the Redwood API key instead of a login. Kept only to resume
-# sessions started before the SSO profile existed; delete these and ~/.claude-redwood once the SSO
-# profile works (added 2026-12-01). The key lives only in ~/.config/redwood/anthropic-api-key.
-# ANTHROPIC_API_KEY is set inline so it beats a repo-local key that direnv exported.
-alias clo="ANTHROPIC_API_KEY=\$(<\$HOME/.config/redwood/anthropic-api-key) CLAUDE_CONFIG_DIR=\$HOME/.claude-redwood claude"
-alias clor="ANTHROPIC_API_KEY=\$(<\$HOME/.config/redwood/anthropic-api-key) CLAUDE_CONFIG_DIR=\$HOME/.claude-redwood claude --resume"
-alias clof="ANTHROPIC_API_KEY=\$(<\$HOME/.config/redwood/anthropic-api-key) CLAUDE_CONFIG_DIR=\$HOME/.claude-redwood claude --resume --fork-session"
 # SPAR-account Claude. CLAUDE_CONFIG_DIR gives it its own login (Keychain entry is keyed to the dir).
 alias cls="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude"
 alias clsr="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude --resume"
