@@ -2,7 +2,6 @@
 name: rt
 description:
   Retire. End this session by requesting the reaper kill it. Only when Robbie runs /rt.
-disable-model-invocation: true
 argument-hint: "[reason]"
 ---
 
