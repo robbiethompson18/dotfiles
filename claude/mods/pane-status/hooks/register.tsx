@@ -1,4 +1,4 @@
-import type { Register } from 'claude-code'
+import type { Register, SessionMessage } from 'claude-code'
 
 const CC_STATE = 'repos/dotfiles/bin/cc-state'
 const POLL_MS = 1_000
@@ -26,6 +26,13 @@ const REVIEW_COLOR = 'cyan'
 const GITHUB_URL = /https:\/\/github\.com\/[^\s/]+\/[^\s/]+\/(?:pull|issues)\/(\d+)\S*/g
 const SUBAGENT_COLOR = '#6c6c6c'
 const MAX_SUBAGENT_ROWS = 5
+const MAX_LINKS = 3
+// How many of the newest messages a refresh scans. Links found earlier are kept, so this only has to cover one refresh gap.
+const LINK_SCAN_MESSAGES = 100
+// Mid-turn the links refresh at most this often; the end of a main-thread turn refreshes at once.
+const LINK_REFRESH_GAP_MS = 15_000
+// A local dev-server URL, or an absolute file path. The lookbehind keeps the path half from matching inside a URL or a relative path.
+const LINK = /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|[\w.-]+\.localhost)(?::\d+)?[^\s`'"()<>[\]]*|(?<![\w/.~-])(?:file:\/\/)?\/(?:Users|tmp|private)\/[^\s`'"()<>[\]]+/g
 
 // Greedy word wrap, so each banner row can be padded to the full width and the background stays solid.
 function wrapRows(text: string, width: number): string[] {
@@ -59,6 +66,20 @@ function formatTokens(count: number): string {
   return count < 1_000_000 ? `${(count / 1_000).toFixed(1)}k` : `${(count / 1_000_000).toFixed(1)}M`
 }
 
+// The dev-server URLs and absolute file paths the model wrote to Robbie, newest first. Taken verbatim from its prose, so they are always exact.
+function extractLinks(messages: readonly SessionMessage[]): string[] {
+  return messages
+    .filter(m => m.role === 'assistant')
+    .flatMap(m => m.text.match(LINK) ?? [])
+    .map(link => link.replace(/^file:\/\//, '').replace(/[.,;:!?*]+$/, ''))
+    .reverse()
+}
+
+// What a click on a link opens: the URL itself, or the file without its `:line` suffix.
+function hrefFor(link: string): string {
+  return link.startsWith('/') ? `file://${link.replace(/(:\d+)+$/, '')}` : link
+}
+
 export const register: Register = on => {
   let banner: string | undefined
   let mode: string | undefined
@@ -67,6 +88,13 @@ export const register: Register = on => {
   let subagents: { name: string; stats: string }[] = []
   // False outside iTerm2, where nothing polls and no gray rows are drawn.
   let drawsSubagentRows = false
+  let links: string[] = []
+  // The session the links came from; /clear starts a new one, whose links start empty.
+  let linksSessionId: string | undefined
+  // Starts true so a resumed session shows its links before its first turn.
+  let linksAreStale = true
+  let hasTurnEnded = true
+  let linksReadAt = 0
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -75,6 +103,32 @@ export const register: Register = on => {
       argumentHint:
         'coding | experiment | review-bots | intermediate-results | results | quiz | questions | blocked | review-robbie <PR url> | reviewed | mode insta|discovering|implementing | clear',
       immediate: true,
+    })
+
+    // Not tied to cc-state's files, so this runs outside iTerm2 too.
+    $.clock.every(POLL_MS, async () => {
+      if (!linksAreStale) {
+        return
+      }
+      const now = await $.clock.now()
+      if (!hasTurnEnded && now - linksReadAt < LINK_REFRESH_GAP_MS) {
+        return
+      }
+      linksAreStale = false
+      hasTurnEnded = false
+      linksReadAt = now
+      const sessionId = await $.session.id()
+      const messages = await $.session.messages({ last: LINK_SCAN_MESSAGES })
+      if ('deny' in messages) {
+        return
+      }
+      const kept = sessionId === linksSessionId ? links : []
+      linksSessionId = sessionId
+      const wantedLinks = [...new Set([...extractLinks(messages), ...kept])].slice(0, MAX_LINKS)
+      if (wantedLinks.join('\n') !== links.join('\n')) {
+        links = wantedLinks
+        $.ui.invalidate('ui.render')
+      }
     })
 
     const pane = (await $.env.get('ITERM_SESSION_ID'))?.split(':')[1]
@@ -134,19 +188,48 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // Subagents write to their own transcripts, so only the main thread's activity can add a link.
+  on('tool.call', ($, e, next) => {
+    if (e.agentId === undefined) {
+      linksAreStale = true
+    }
+
+    return next(e)
+  })
+
+  on('turn.complete', ($, e, next) => {
+    if (e.agentId === undefined) {
+      linksAreStale = true
+      hasTurnEnded = true
+    }
+
+    return next(e)
+  })
+
   // The prompt bar's own color can only change through /color, which prints to the transcript, so the banner is a row of its own right above the bar.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     const state = banner === undefined ? undefined : BANNERS[banner]
     const modeBanner = mode === undefined ? undefined : MODES[mode]
     if (
-      (state === undefined && modeBanner === undefined && questions.length === 0 && reviews.length === 0 && subagents.length === 0) ||
+      (state === undefined &&
+        modeBanner === undefined &&
+        questions.length === 0 &&
+        reviews.length === 0 &&
+        subagents.length === 0 &&
+        links.length === 0) ||
       e.props.hasSurvey
     ) {
       return below
     }
     const { Box, Text, Link } = $.ui.resolve(e)
     const width = e.props.bodyColumns
+    // A path too long for the row keeps its tail, where the file name is; the click still opens the whole path.
+    const linkColumns = width - 9
+    const shownLinks = links.map(link => ({
+      href: hrefFor(link),
+      text: link.length > linkColumns ? `…${link.slice(1 - linkColumns)}` : link,
+    }))
     const questionRows = questions.flatMap(q => wrapRows(`NON-BLOCKING QUESTION: ${q}`, width - 1))
     // Wrapped, not truncated, so any other URL (or a branch name) stays whole and iTerm2 can still cmd-click it.
     const reviewRows = reviews.flatMap(r => {
@@ -176,6 +259,11 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {below}
+        {shownLinks.map(({ href, text }, i) => (
+          <Text key={`file-link-${i}`} wrap="truncate-end">
+            <Text bold>{i === 0 ? ' Links:' : '       '}</Text> <Link href={href}>{text}</Link>
+          </Text>
+        ))}
         {questionRows.map((row, i) => (
           <Text key={`question-${i}`} bold color="inverseText" backgroundColor={QUESTION_COLOR} wrap="truncate-end">
             {row}

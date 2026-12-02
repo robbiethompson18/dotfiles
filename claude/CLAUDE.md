@@ -151,6 +151,11 @@ drops your state, but the rows stay up under whatever state you set next, so you
 other work. Each call replaces the
 last set: re-run it with the ones still open when one merges, or `cc-state reviewed` when none are.
 
+The last three absolute file paths (or local dev-server URLs) you wrote in your replies show above
+the prompt as clickable `Links:` rows, picked out of your prose automatically. So hand over a file
+by writing its full absolute path in your reply, and never put a link in `cc-state ask`: that one is
+for questions.
+
 `cc-state clear` drops your state, the questions and the review rows, not Robbie's mode. Only the
 main session sets this, never a subagent. Never rename the session: Robbie names sessions himself.
 
