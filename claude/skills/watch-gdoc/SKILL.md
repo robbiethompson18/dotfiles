@@ -14,6 +14,11 @@ inline, marked `@c` (e.g. `(@c fill in)`, `@c link peltzman`). A background suba
 doc and handles each note as it appears, so he never has to ask. It also fills in placeholders and
 fixes typos: running this skill is his explicit permission for those two.
 
+**The doc body is Robbie's writing, not yours.** The only things you write into it are a value
+that fills a blank in his own sentence (`an H100 costs $x`) and typo fixes. Everything else you
+produce goes in `// claude:` lines, which only he sees (see "Local notes" below). He moves what he
+wants into the doc himself.
+
 You read and write the doc through `~/repos/gvim/scripts/gdoc.ts`, which goes through the local
 gvim server. You edit a local markdown copy with your normal file tools, then push. Robbie's open
 gvim tab checks the doc every 5s and three-way merges your push into his buffer, so you never
@@ -60,9 +65,17 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    it races his keystrokes into a merge conflict in his editor. Pick it up on a later pass once it
    has settled. `@c` notes are the exception: handle them wherever they are.
 3. **`@c` notes.** Do exactly what each asks and nothing more. When he asks for a number, research
-   it properly and give it without hedging. Then delete the note text, including the parentheses
-   or brackets around it, and keep anything you wrote. No done markers: the doc is often shared,
-   so your record is the report, not the doc.
+   it properly and give it without hedging. Where the answer goes depends on what the note asks
+   for:
+   - **A blank in his sentence** (a number, name, date, link or citation, e.g.
+     `an H100 costs $(@c fill in)`, `@c link peltzman`): write the value inline, in the body.
+   - **Anything else** (`@c add thoughts here`, `@c research this`, `@c is this right?`, suggested
+     wording, anything longer than the blank it replaces): never in the body, however much the
+     note reads like a request to write there. Put it in `// claude: …` lines directly under the
+     paragraph the note is in (step 7). When unsure which case a note is, it is this one.
+
+   Then delete the note text from the body, including the parentheses or brackets around it. No
+   done markers: the doc is often shared, so your record is the report, not the doc.
 4. **Placeholders.** Fill each in place. A number or fact goes inline; a link uses the dialect's
    `[text](url)`. If you can't tell what one wants, leave it and say so in the report.
 5. **Typos.** Only real misspellings, doubled words, wrong homophones and clear agreement slips.
@@ -75,12 +88,13 @@ $HOME/repos/gvim/scripts/gdoc.ts"`.
    for one, leave the note in place and say in the report what you'd put there.
 7. **Local notes (`// ` lines).** A buffer line starting with `// ` is a gvim-only note: the
    server keeps it out of Docs, so James never sees it. Robbie may put `@c` notes there
-   (`// @c is this right?`). This is the default channel for anything that's for Robbie, not the
-   doc: answers, caveats, "here's what I'd write". Reply with `// claude: …` lines directly under
-   his note (one line per paragraph), and leave his note in place: a `// @c` note that already
-   has a `// claude:` reply below it is handled. Never fix typos in `//` lines.
-8. **Docs comments** only when Robbie asks for a real Google Docs comment (visible to everyone),
-   post one with
+   (`// @c is this right?`). This is where all of your own output goes: answers, research
+   findings, thoughts, caveats, "here's what I'd write". Write `// claude: …` lines (one line per
+   paragraph, `[text](url)` links work) directly under the body paragraph they are about, or
+   directly under his `// @c` note when replying to one. Leave a `// @c` note in place: one that
+   already has a `// claude:` reply below it is handled. Never fix typos in `//` lines.
+8. **Docs comments** are not the default channel for your output; `// claude:` lines are. Only
+   when Robbie asks for a real Google Docs comment (visible to everyone), post one with
    `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<the passage it's about>"`, then
    delete the note. The prefix is mandatory (comments go out under Robbie's account to everyone
    on the doc). Comments are unanchored, a Drive API limit: Docs lists them in the comments panel,
