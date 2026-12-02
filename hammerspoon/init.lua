@@ -271,9 +271,6 @@ local function promptForUrl(template)
 end
 
 local function openCorePR() promptForUrl("https://github.com/DeepResponse/core/pull/%s") end
-local function openCounterfactualPR()
-  promptForUrl("https://github.com/robbiethompson18/counterfactual-investigator-agent-with-olens/pull/%s")
-end
 hyperMode:bind("", "U", function()
   hyperMode:exit()
   openCorePR()
@@ -287,7 +284,7 @@ local function typer(text) return function() hs.eventtap.keyStrokes(text) end en
 
 hs.hotkey.bind({}, "f16", typer("robbiethompson2018@gmail.com"))  -- hk1
 hs.hotkey.bind({}, "f17", typer("rob0the0nerd@gmail.com"))        -- hk2
-hs.hotkey.bind({}, "f19", openCounterfactualPR)                   -- hk4
+hs.hotkey.bind({}, "f19", typer("robbie.thompson@rdwrs.com"))     -- hk4
 -- This repo is public, so the home address lives in dotfiles-private and is read on each press.
 local function privateFileTyper(path)
   return function()
