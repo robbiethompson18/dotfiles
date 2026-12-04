@@ -31,7 +31,7 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
    - gvim link (`http://docvim.localhost/open?url=<encoded docs url>`): `gvim`, Docs URL from
      `url`. Path under `~/gdocs/`: `gvim`, URL from its `gdoc:` front matter (never watch that file).
    - Docs URL: `gvim` if `curl -s http://127.0.0.1:7108/api/mirrors` lists the tab and its file
-     changed today, else ask. Keep `?tab=`.
+     changed today, else `docs`. Don't ask which. Keep `?tab=`.
    - Anything else: `file`. In `~/repos/personal-website` a post name means
      `posts/<folder>/FINAL_POST.md` (quote it; folders have spaces).
    - No argument or several matches: list candidates and ask.
