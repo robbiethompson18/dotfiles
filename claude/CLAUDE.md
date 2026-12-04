@@ -65,6 +65,11 @@ When Robbie asks for a link to a file, give the full path so that the link in hi
 
 When citing or linking to a paper, always include its publication year.
 
+## Blank docs
+
+When Robbie asks for a markdown so that he can make up his mind about an idea, don't fill it in, give
+him a genuinely blank .md file.
+
 ## Comments
 
 Robbie will often write todos for agents in files, eg:
