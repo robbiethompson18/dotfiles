@@ -128,12 +128,11 @@ or a wakeup changes what you're doing (e.g. from `results` back to `coding`), se
   numbers from a run that's still going (`INTERMEDIATE RESULTS`)
 - `cc-state results`: you finished and are reporting final results or findings (`FINAL RESULTS`)
 - `cc-state quiz "<the question>"`: you asked him a quiz question, e.g. in `socratic-quiz` (`QUIZ`)
-- `cc-state questions "<the questions>"`: you have clarifying questions he should answer
-  (`QUESTIONS`)
+- `cc-state questions`: you have clarifying questions he should answer (`QUESTIONS`)
 - `cc-state blocked "<what you need>"`: you can't continue without Robbie, e.g. a login, a
   decision, a missing permission (`BLOCKED`)
 
-The three blocking states also pop a Mac notification titled with the session name and state, and
+`blocked` and `quiz` also pop a Mac notification titled with the session name and state, and
 the quoted words are its whole body. So write them to stand alone: the actual question or the
 actual thing you need, not "see above". Several quoted args become several lines. Robbie can reply
 from the notification; the reply arrives as his next prompt. `cc-state ask` notifies the same way.

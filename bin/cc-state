@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # cc-state — workflow state of the Claude Code session in this iTerm2 pane.
 #
-#   cc-state coding|experiment|review-bots|intermediate-results|results
+#   cc-state coding|experiment|review-bots|intermediate-results|results|questions
 #                                            set the state (the model's)
-#   cc-state blocked|questions|quiz "<what you need from Robbie>"
-#                                            set a blocking state; the words become the body of the
+#   cc-state blocked|quiz "<what you need from Robbie>"
+#                                            set a notifying state; the words become the body of the
 #                                            Mac notification (hammerspoon/cc-notify.lua)
 #   cc-state review-robbie "<PR url> +<added>/-<deleted> <what it does>" ["..."...]
 #                                            show changes waiting on Robbie's review, one row each, and
@@ -19,7 +19,7 @@
 #   cc-state clear                           drop the state, questions and review rows, not the mode
 #   cc-state hook <Event>                    called by the hooks in claude/settings.json
 #
-# Writes the state to ~/.cache/cc-state/<iTerm session uuid>.label, a blocking state's words to .why,
+# Writes the state to ~/.cache/cc-state/<iTerm session uuid>.label, a notifying state's words to .why,
 # the questions to .question, the review rows to .review and the mode to .mode next to it. The mode stacks above the state, and setting it drops the state. Neither clears on a prompt, since a wakeup (task notification, etc.) also fires
 # UserPromptSubmit; the model replaces the state itself and drops the questions with `ack`, and every
 # prompt reminds it of both. The pane-status mod polls the files and draws colored banners above the
@@ -35,8 +35,8 @@ r="${f%.label}.review"
 w="${f%.label}.why"
 
 case "${1:-}" in
-  coding | experiment | review-bots | intermediate-results | results) echo "$1" >"$f" && rm -f "$w" ;;
-  blocked | questions | quiz)
+  coding | experiment | review-bots | intermediate-results | results | questions) echo "$1" >"$f" && rm -f "$w" ;;
+  blocked | quiz)
     # .why goes first: the notifier fires on the .label write and reads .why with it.
     state=$1
     shift

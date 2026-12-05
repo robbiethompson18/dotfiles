@@ -2,12 +2,12 @@
 --
 -- bin/cc-state writes each iTerm pane's state to ~/.cache/cc-state/<session uuid>.label, the
 -- words behind a blocking state to .why and non-blocking questions to .question. This watches that
--- folder and posts a notification whenever a pane moves into blocked/questions/quiz (or the words
+-- folder and posts a notification whenever a pane moves into blocked or quiz (or the words
 -- change), or its non-blocking questions change. Title is the pane's name plus the state, body is
 -- the words. Clicking focuses the pane; replying types the reply into it and presses Enter.
 
 local stateDir = os.getenv("HOME") .. "/.cache/cc-state/"
-local blockingStates = { blocked = "BLOCKED", questions = "QUESTIONS", quiz = "QUIZ" }
+local blockingStates = { blocked = "BLOCKED", quiz = "QUIZ" }
 
 local function readFile(path)
   local f = io.open(path)
