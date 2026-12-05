@@ -44,6 +44,9 @@ end)
 
 hs.alert.show("Hammerspoon loaded")
 
+-- Notifications when a Claude Code session is blocked or asks a question (watches cc-state's files).
+dofile(hs.configdir .. "/cc-notify.lua")
+
 --------------------------------------------------------------------------------
 -- WINDOW MANAGEMENT (window positioning, replaces Rectangle)
 --------------------------------------------------------------------------------
