@@ -38,6 +38,10 @@
   "prettier.printWidth": 100,
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
+    // Agents (watch-writing) write posts while I type: save over their edits silently instead of a
+    // "content of the file is newer" dialog per autosave; the watcher merges its edits back in.
+    // See docs/agent-edit-collisions.md.
+    "files.saveConflictResolution": "overwriteFileOnDisk",
     "editor.quickSuggestions": {
       "comments": "off",
       "strings": "off",

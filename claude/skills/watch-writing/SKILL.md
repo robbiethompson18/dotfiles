@@ -4,8 +4,8 @@ description:
   Watch one piece of writing while Robbie writes it (a local markdown file such as a blog post, or a
   Google Doc tab, in gvim or in Docs itself), addressing every `@c` note, filling in placeholders,
   fixing typos and making the charts he asks for, as they appear. Use when Robbie runs
-  `/watch-writing <file, post, docs link or gvim link>` (or the old name `/watch-gdoc`), or asks
-  you to watch a file, post or doc for `@c` notes.
+  `/watch-writing <file, post, docs link or gvim link>` (or the old name `/watch-gdoc`), or asks you
+  to watch a file, post or doc for `@c` notes.
 ---
 
 # Watch Writing
@@ -19,17 +19,17 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 
 ## Modes
 
-| Mode   | He writes in                                                       | You edit                         | Replies go in                          |
-| ------ | ------------------------------------------------------------------ | -------------------------------- | -------------------------------------- |
-| `file` | a local markdown file                                              | the file, with the Edit tool     | an `@robbie (re "…"):` paragraph       |
-| `gvim` | a Google Doc via gvim (`docvim.localhost`, or his `~/gdocs/` mirror) | your own copy, via `gdoc.ts`     | a `<!-- claude: … -->` local note      |
-| `docs` | the Google Doc in the browser                                      | your own copy, via `gdoc.ts`     | an `@robbie (re "…"):` paragraph       |
+| Mode   | He writes in                                                         | You edit                     | Replies go in                     |
+| ------ | -------------------------------------------------------------------- | ---------------------------- | --------------------------------- |
+| `file` | a local markdown file                                                | the file, with the Edit tool | an `@robbie (re "…"):` paragraph  |
+| `gvim` | a Google Doc via gvim (`docvim.localhost`, or his `~/gdocs/` mirror) | your own copy, via `gdoc.ts` | a `<!-- claude: … -->` local note |
+| `docs` | the Google Doc in the browser                                        | your own copy, via `gdoc.ts` | an `@robbie (re "…"):` paragraph  |
 
 ## Setup
 
 1. **Resolve the target and mode.**
-   - gvim link (`http://docvim.localhost/open?url=<encoded docs url>`): `gvim`, Docs URL from
-     `url`. Path under `~/gdocs/`: `gvim`, URL from its `gdoc:` front matter (never watch that file).
+   - gvim link (`http://docvim.localhost/open?url=<encoded docs url>`): `gvim`, Docs URL from `url`.
+     Path under `~/gdocs/`: `gvim`, URL from its `gdoc:` front matter (never watch that file).
    - Docs URL: `gvim` if `curl -s http://127.0.0.1:7108/api/mirrors` lists the tab and its file
      changed today, else `docs`. Don't ask which. Keep `?tab=`.
    - Anything else: `file`. In `~/repos/personal-website` a post name means
@@ -52,24 +52,24 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 1. **Start.** `file`: read the repo's `CLAUDE.md` and the file, `cp "$F" "$P.0"` (never
    overwritten). Doc modes: `$G pull "$F" "<docs url>"`. Then run a pass.
 2. **Wait** (Bash timeout 600000) until it changes and he pauses: `file`:
-   `python3 -I ~/.claude/skills/watch-writing/wait.py "$F" "$P"`; doc modes: `$G wait "$F"`, then
-   on exit 0 `cp "$F" "$F.prev" && $G pull "$F"`. Exit 0: run a pass (`file`: then `cp "$F" "$P"`).
+   `python3 -I ~/.claude/skills/watch-writing/wait.py "$F" "$P"`; doc modes: `$G wait "$F"`, then on
+   exit 0 `cp "$F" "$F.prev" && $G pull "$F"`. Exit 0: run a pass (`file`: then `cp "$F" "$P"`).
    Exit 3: wait again. Stop after 13 exit-3s in a row (about two hours) and report.
 3. **Stay lean.** Diff against `$P` / `$F.prev` and grep for notes; don't re-read the whole file.
 
 ### A pass
 
-1. **Find the work.** Notes: `grep -nE '@c(laude)?([^a-zA-Z0-9_]|$)' "$F"` (`@claudereviewer` is
-   not one; `@x` + an instruction is a typo for `@c`). Placeholders: `XX`, `TK`, `???`, `N%`, a
-   bare `x`/`y` for a number or name, `[link]`, `[cite]`, `[number]`, `(source?)`. Typos: changed
-   lines only (all on the first pass).
+1. **Find the work.** Notes: `grep -nE '@c(laude)?([^a-zA-Z0-9_]|$)' "$F"` (`@claudereviewer` is not
+   one; `@x` + an instruction is a typo for `@c`). Placeholders: `XX`, `TK`, `???`, `N%`, a bare
+   `x`/`y` for a number or name, `[link]`, `[cite]`, `[number]`, `(source?)`. Typos: changed lines
+   only (all on the first pass).
 2. **Leave paragraphs he's typing in.** Fix typos and placeholders only in paragraphs that end in
    sentence punctuation and didn't change in this diff. Notes are handled wherever they are.
 3. **Notes.** Do exactly what each asks. Research numbers properly; no hedging.
    - Fills a blank (number, name, date, link, cite) or asks for a chart: change it in place, then
      delete the note and its brackets.
-   - Anything else, or unclear: a reply, in the mode's channel, even if it reads like "write this
-     in the body".
+   - Anything else, or unclear: a reply, in the mode's channel, even if it reads like "write this in
+     the body".
 4. **Placeholders.** Fill only when unambiguous; links are `[text](url)`. Otherwise log it. A note
    attached to a placeholder governs it.
 5. **Typos.** Real misspellings, doubled words, wrong homophones, agreement slips, broken markdown
@@ -88,8 +88,13 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
 
 - He's typing in it: small Edit-tool replacements only, re-reading the lines first. Never rewrite
   the file.
-- **Replies:** leave his note. Add a paragraph right after it: `@robbie (re "<first words of the
-  note>"): <answer>`. A note with a reply is handled. Track handled notes in `$W`.
+- **His autosave overwrites your edits** whenever his buffer had unsaved changes. Bracket every
+  pass: `python3 -I ~/.claude/skills/watch-writing/restore.py start "$F" "$P"` before its first edit
+  (it merges the last pass's dropped edits back in, once), and `restore.py end "$F" "$P"` after its
+  last write, formatter included. Log what `start` printed when it merged or conflicted.
+- **Replies:** leave his note. Add a paragraph right after it:
+  `@robbie (re "<first words of the note>"): <answer>`. A note with a reply is handled. Track
+  handled notes in `$W`.
 - **Charts:** make them when asked. Script and PNGs in a folder beside the file (`report.md` →
   `report-figures/plot.py`) unless the repo has a place. One function per chart; read data from
   result files, never hardcode numbers. Use the repo's style, else `dataviz` + matplotlib. Look at
@@ -100,9 +105,9 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
 ### `~/repos/personal-website`
 
 - Prose you write for the post goes in a ` ```claude ` fence unless the note says otherwise.
-- Replace a handled note or placeholder with
-  `<!-- @robbie done (was "<text>"): <what you did> -->` in its own paragraph below (indented
-  inside a footnote). Lines with `was "@c` are done markers. Typo fixes get none.
+- Replace a handled note or placeholder with `<!-- @robbie done (was "<text>"): <what you did> -->`
+  in its own paragraph below (indented inside a footnote). Lines with `was "@c` are done markers.
+  Typo fixes get none.
 - `/blog-review`'s `<!-- @claude … -->` comments are for Robbie, not notes for you.
 - Links: `[text](url)` or `[text](@id)`.
 - After a pass that changed the file: `npx prettier --write "<path>"`. Never `./lint.sh`.
@@ -119,8 +124,8 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
   reformat the file; don't run a formatter.
 - No images or tables: leave the note and reply with what you'd put there.
 - Delete handled blank-filling notes with no done marker.
-- Docs comments only when he asks: `$G comment "$F" "Written by Robbie's Claude: <text>" --quote
-  "<exact snippet>"`.
+- Docs comments only when he asks:
+  `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<exact snippet>"`.
 
 ### `gvim` replies
 
@@ -130,8 +135,8 @@ place. Wrap it at 100 by hand; no `-->` inside. Never put a comment mid-sentence
 
 ### `docs` replies
 
-Same `@robbie (re "…"):` paragraph as `file` mode, right after the note's paragraph. Leave his
-note; track handled ones in `$W`. Everyone on the doc sees these, so keep them short.
+Same `@robbie (re "…"):` paragraph as `file` mode, right after the note's paragraph. Leave his note;
+track handled ones in `$W`. Everyone on the doc sees these, so keep them short.
 
 ## Stopping
 
