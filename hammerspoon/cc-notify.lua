@@ -98,7 +98,7 @@ local function notify(uuid, status, words)
       informativeText = words,
       hasReplyButton = true,
       responsePlaceholder = "Reply to Claude",
-      withdrawAfter = 0, -- stay in Notification Center until dismissed
+      withdrawAfter = 3, -- gone from screen and Notification Center after 3 s
       alwaysPresent = true,
     })
     paneOf[notification] = uuid
