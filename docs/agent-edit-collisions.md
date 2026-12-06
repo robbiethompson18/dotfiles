@@ -44,8 +44,10 @@ This is the same trick gvim's file mirrors use for Google Docs (`editedFrom` in
 
 ## Known gaps
 
-- Merging is by line, and Prettier wraps paragraphs, so it effectively merges by paragraph. An agent
-  fill in a paragraph he's still typing in loses to his side and is redone next pass.
+- The merge runs word by word (each word on its own line for `git merge-file`), because a line-level
+  merge counted a whole paragraph, or a run of list items, as one block: his typing anywhere in it
+  sank the agent's fix (2026-12-06, a typo fix in a list he was extending). A fix to a word he also
+  changed still loses to his side and is redone next pass.
 - Text he typed during a pass and then deleted before his stale save can come back. The watcher
   already avoids those paragraphs, except for `@c` notes.
 - Only `/watch-writing` restores edits. Other agents editing a file he has open still lose to his
