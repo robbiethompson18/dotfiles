@@ -24,8 +24,10 @@ must have started from the file as it was before the pass.
   after (`end`) every pass. At the next pass's `start` it runs
   `git merge-file <now> <before-pass> <after-pass>`. If his save dropped the pass's edits, they come
   back, merged with what he typed. It does this once per pass, so a second revert counts as
-  deliberate. On a conflict (both sides edited the same paragraph) it keeps his version. A note that
-  comes back gets redone by the pass anyway.
+  deliberate. Where both sides changed the same lines it runs with `--ours`: his side wins there and
+  the pass's other edits still merge back. Without `--ours` most restores failed (2026-12-06): the
+  "after" snapshot includes whatever he typed during the pass, so his later typing in that paragraph
+  conflicted and sank unrelated fixes like a heading's capitalisation.
 
 This is the same trick gvim's file mirrors use for Google Docs (`editedFrom` in
 `~/repos/gvim/docs/file-mirror.md`), moved into the watcher so it needs no server.
@@ -43,7 +45,8 @@ This is the same trick gvim's file mirrors use for Google Docs (`editedFrom` in
 ## Known gaps
 
 - Merging is by line, and Prettier wraps paragraphs, so it effectively merges by paragraph. An agent
-  fill in a paragraph he's still typing in conflicts and is lost until the next pass. The watcher
+  fill in a paragraph he's still typing in loses to his side and is redone next pass.
+- Text he typed during a pass and then deleted before his stale save can come back. The watcher
   already avoids those paragraphs, except for `@c` notes.
 - Only `/watch-writing` restores edits. Other agents editing a file he has open still lose to his
   autosave, now silently. The personal-website `CLAUDE.md` rule (check a few seconds later that the

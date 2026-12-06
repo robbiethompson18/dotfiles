@@ -9,8 +9,9 @@ last pass's edits back in: base = FILE before the pass, theirs = FILE after it, 
   end FILE STATE    snapshot FILE as the pass's result. Run after the pass's last write.
 
 STATE is a path prefix for the snapshots ($P in the skill). Each pass's edits are restored at most
-once: if he drops them again, that was deliberate. On a conflict nothing is written; the pass
-redoes any note that came back.
+once: if he drops them again, that was deliberate. Where both sides changed the same lines (often
+text he typed mid-pass, which the "after" snapshot caught), his side wins and the rest of the pass's
+edits still go back in.
 Usage: python3 -I restore.py start|end FILE STATE
 """
 
@@ -32,15 +33,15 @@ def restore():
         return "restore: nothing from the last pass"
     now = read(path)
     merge = subprocess.run(
-        ["git", "merge-file", "-p", "--quiet", path, base, mine],
-        check=False,  # nonzero = conflict count, handled below
+        ["git", "merge-file", "-p", "--quiet", "--ours", path, base, mine],
+        check=False,  # nonzero only on error: --ours resolves conflicts
         capture_output=True,
         text=True,
     )
     os.remove(base)
     os.remove(mine)
     if merge.returncode != 0:
-        return f"restore: conflict (exit {merge.returncode}), left his version"
+        return f"restore: git merge-file failed (exit {merge.returncode}), left his version"
     if merge.stdout == now:
         return "restore: nothing to put back"
     with open(path, "w") as f:
