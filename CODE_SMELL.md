@@ -18,11 +18,3 @@ work for both agents.
 Nov 18 1:20pm PST: cc-sessions re-reads every transcript on each launch (~6s for 3.4 GB, streamed into fzf
 so the picker opens at once). No cache. A queued prompt that was later merged into a typed one shows
 up as two rows, because both branches are in the transcript.
-
-Dec 2 11:32am PST: TODO, delete `~/.claude-redwood` (the old Redwood API-key Claude profile). Its `clo` aliases
-and every repo reference were removed on Dec 2 (d254cbf), once the SSO profile (`clr`,
-`~/.claude-rwrs`) worked. The folder was kept only because two sessions started on Nov 25 were still
-running on it (security-research, sapient). Check with
-`for p in $(pgrep -f claude); do ps eww -p $p | grep -q CLAUDE_CONFIG_DIR=$HOME/.claude-redwood && echo $p; done`;
-once that prints nothing, `rm -rf ~/.claude-redwood`. Also decide whether
-`~/.config/redwood/anthropic-api-key` is still needed: nothing in dotfiles reads it any more.
