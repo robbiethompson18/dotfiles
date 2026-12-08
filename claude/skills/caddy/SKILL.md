@@ -73,7 +73,7 @@ Caddy-routed apps (have a `*.localhost` hostname):
 | ---- | ------------------------------------------- | -------------------------- |
 | 6006 | `tblocal.localhost`                         | TensorBoard (local)        |
 | 6007 | `tbvm.localhost`                            | TensorBoard (VM)           |
-| 7000 | `robbiewmthompson.localhost`                | `~/repos/personal-website` |
+| 7000 | `rwmt.localhost`, `robbiewmthompson.localhost` (http+https, `tls internal`) | `~/repos/personal-website` |
 | 7100 | `inbox.localhost`                           | `~/repos/inbox`            |
 | 7101 | `birds.localhost`                           | `~/repos/whimsy-projects/heard-today` |
 | 7102 | `autoresearch.localhost`                    | `~/repos/nd-rl` (`code/experiments/current/autoresearch/dashboard`) |
