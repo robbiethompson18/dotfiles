@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # cc-state — workflow state of the Claude Code session in this iTerm2 pane.
 #
-#   cc-state coding|experiment|review-bots|intermediate-results|results|questions
+#   cc-state coding|experiment|review-bots|intermediate-results|results|questions|quiz
 #                                            set the state (the model's)
-#   cc-state blocked|quiz "<what you need from Robbie>"
-#                                            set a notifying state; the words become the body of the
+#   cc-state blocked "<what you need from Robbie>"
+#                                            set the notifying state; the words become the body of the
 #                                            Mac notification (hammerspoon/cc-notify.lua)
 #   cc-state review-robbie "<PR url> +<added>/-<deleted> <what it does>" ["..."...]
 #                                            show changes waiting on Robbie's review, one row each, and
@@ -35,8 +35,8 @@ r="${f%.label}.review"
 w="${f%.label}.why"
 
 case "${1:-}" in
-  coding | experiment | review-bots | intermediate-results | results | questions) echo "$1" >"$f" && rm -f "$w" ;;
-  blocked | quiz)
+  coding | experiment | review-bots | intermediate-results | results | questions | quiz) echo "$1" >"$f" && rm -f "$w" ;;
+  blocked)
     # .why goes first: the notifier fires on the .label write and reads .why with it.
     state=$1
     shift
