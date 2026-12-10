@@ -84,6 +84,13 @@ for CLAUDE_DIR in "$HOME/.claude" "$HOME/.claude-rwrs" "$HOME/.claude-spar"; do
         rm "$CLAUDE_DIR/settings.json"
     fi
     [ -e "$CLAUDE_DIR/settings.json" ] || echo '{}' > "$CLAUDE_DIR/settings.json"
+    # Consent for bypass mode has to sit in each profile's own file. With the key only in the
+    # shared --settings file, Claude Code 2.1.341 started without bypass and printed "Bypass
+    # permissions was requested at launch and ignored".
+    if [ "$(jq '.skipDangerousModePermissionPrompt' "$CLAUDE_DIR/settings.json")" != true ]; then
+        jq '.skipDangerousModePermissionPrompt = true' "$CLAUDE_DIR/settings.json" > "$CLAUDE_DIR/settings.json.tmp" &&
+            mv "$CLAUDE_DIR/settings.json.tmp" "$CLAUDE_DIR/settings.json"
+    fi
     create_symlink "$HOME/repos/dotfiles/claude/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
     create_symlink "$HOME/repos/dotfiles/claude/personal-repo-rules.md" "$CLAUDE_DIR/personal-repo-rules.md" "$CLAUDE_DIR/personal-repo-rules.md"
     create_symlink "$HOME/repos/dotfiles/claude/skills" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/skills"

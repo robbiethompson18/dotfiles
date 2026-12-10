@@ -40,6 +40,14 @@ profile through `--settings $HOME/repos/dotfiles/claude/settings.json` on the `c
 (`shell/common.sh`, and the `--chrome` variant in `.zshrc`). Each `~/.claude*/settings.json` is a
 small real file that `setup-symlinks.sh` seeds with `{}`.
 
+One shared key does not work from the shared file: `skipDangerousModePermissionPrompt`, the saved
+"yes" to the bypass-permissions warning dialog. On 2026-12-09 a session on Claude Code 2.1.341
+started without bypass and printed "Bypass permissions was requested at launch and ignored ·
+~/.claude/settings.json needs "skipDangerousModePermissionPrompt": true", although the shared file
+has had the key since 2026-03-27. So `setup-symlinks.sh` also writes it into each profile's own
+file. The copy in `claude/settings.json` was left in place; whether any launch path still reads it
+is untested.
+
 Why: `/model` and `/config` write to the user settings file. When that file was a symlink into the
 repo, picking a default model in one profile changed it for all three (2026-10-31). `--settings`
 sits above user settings in the precedence stack, so the shared keys still win, while the `model`
