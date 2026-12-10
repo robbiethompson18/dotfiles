@@ -5,19 +5,31 @@
 #   lid 45m    awake for 45 minutes (a bare number also means minutes)
 #   lid off    normal sleep now
 #   lid        show status
+#   lid setup  one-time: let these two pmset calls run without a password
 #
 # `caffeinate` can't do this: closing the lid without an external display sleeps the Mac anyway.
-# `pmset disablesleep 1` blocks all sleep, lid included, and it survives a reboot. So a root
-# background process switches it back off when the time is up. Its pid and end time live in
-# $state_file. If the Mac reboots mid-window the restorer is gone: run `lid off`.
+# `pmset disablesleep 1` blocks all sleep, lid included, and it survives a reboot. So a background
+# process switches it back off when the time is up. Its pid and end time live in $state_file. If
+# the Mac reboots mid-window the restorer is gone: run `lid off`.
+#
+# pmset needs root. `lid setup` adds a sudoers rule for exactly `pmset -a disablesleep 0|1` (not
+# passwordless root), so `lid` and its restorer never prompt.
 
 set -euo pipefail
 
-state_file=/var/run/lid-restore # "<restorer pid> <end epoch>"
+state_file=/tmp/lid-restore # "<restorer pid> <end epoch>"
+sudoers_file=/etc/sudoers.d/lid
 
 sleep_disabled() { pmset -g | grep -qE '^ *SleepDisabled[[:space:]]+1'; }
 
-# Root only. Kill a pending restorer from an earlier `lid`, checking the pid is still ours.
+# Never prompts: the restorer runs in the background with nobody to type a password.
+set_disablesleep() {
+  sudo -n /usr/bin/pmset -a disablesleep "$1" 2>/dev/null && return
+  echo "lid: pmset needs the sudoers rule. Run 'lid setup' once (asks for your password)." >&2
+  exit 1
+}
+
+# Kill a pending restorer from an earlier `lid`, checking the pid is still ours.
 cancel_restorer() {
   [[ -f $state_file ]] || return 0
   local pid
@@ -40,33 +52,35 @@ case "${1:-}" in
       echo "lid: awake with no end time (run 'lid off')"
     fi
     ;;
+  setup)
+    rule_file=$(mktemp)
+    echo '%admin ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1' >"$rule_file"
+    visudo -cf "$rule_file" >/dev/null
+    sudo install -m 0440 -o root -g wheel "$rule_file" "$sudoers_file"
+    rm -f "$rule_file"
+    echo "lid: installed $sudoers_file"
+    ;;
   off)
-    sudo "$0" __off
+    cancel_restorer
+    set_disablesleep 0
     echo "lid: off (normal sleep)"
-    ;;
-  __off)
-    cancel_restorer
-    pmset -a disablesleep 0
-    ;;
-  __start)
-    cancel_restorer
-    pmset -a disablesleep 1
-    nohup "$0" __restore "$2" </dev/null >/dev/null 2>&1 &
-    echo "$! $(($(date +%s) + $2))" >"$state_file"
     ;;
   __restore)
     sleep "$2"
-    pmset -a disablesleep 0
+    set_disablesleep 0
     rm -f "$state_file"
     ;;
   *)
     if [[ ! $1 =~ ^([0-9]+)([mh]?)$ ]]; then
-      echo "usage: lid [<N>m | <N>h | off]" >&2
+      echo "usage: lid [<N>m | <N>h | off | setup]" >&2
       exit 1
     fi
     seconds=$((BASH_REMATCH[1] * 60))
     [[ ${BASH_REMATCH[2]} == h ]] && seconds=$((seconds * 60))
-    sudo "$0" __start "$seconds"
+    cancel_restorer
+    set_disablesleep 1
+    nohup "$0" __restore "$seconds" </dev/null >/dev/null 2>&1 &
+    echo "$! $(($(date +%s) + seconds))" >"$state_file"
     echo "lid: awake until $(date -v+"${seconds}"S +%H:%M). Mind the heat in a bag."
     ;;
 esac
