@@ -122,7 +122,12 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
   `**bold**`. `⟦…⟧` / `⟪…⟫` placeholders and front matter stay byte-identical. Existing footnotes
   (`[^3]`) are read-only; add one as `[^name]` plus a `[^name]: text` paragraph. Pulls and pushes
   reformat the file; don't run a formatter.
-- No images or tables: leave the note and reply with what you'd put there.
+- **Charts and images go into the doc; you put them there.** Make the chart as in `file` mode (in
+  the repo the piece's numbers come from, committed if Robbie has said to), then insert the PNG with
+  `~/.claude/skills/watch-writing/gdoc-images.md`: a private Drive upload plus the Docs Insert menu
+  in Chrome. Never hand back a list of PNG paths because "agents can't add images". Only if that
+  route fails two or three times, reply with the paths and what failed.
+- No tables: leave the note and reply with what you'd put there.
 - Delete handled blank-filling notes with no done marker.
 - Docs comments only when he asks:
   `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<exact snippet>"`.

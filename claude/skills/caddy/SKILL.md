@@ -76,62 +76,13 @@ Caddy-routed apps (have a `*.localhost` hostname):
 | 7000 | `rwmt.localhost`, `robbiewmthompson.localhost` (http+https, `tls internal`) | `~/repos/personal-website` |
 | 7100 | `inbox.localhost`                           | `~/repos/inbox`            |
 | 7101 | `birds.localhost`                           | `~/repos/whimsy-projects/heard-today` |
-| 7102 | `autoresearch.localhost`                    | `~/repos/nd-rl` (`code/experiments/current/autoresearch/dashboard`) |
-| 7103 | `stego.localhost`                           | `~/repos/cot-codenames` (`uv run python -m cot_codenames.stego.dash`) |
-| 7104 | `metamodeldash.localhost`                   | `~/repos/jlens-dashboard` (`python3 -m http.server 7104 --bind 127.0.0.1`; J-lens vs oracle lens vs NLA) |
-| 7105 | `neel-bench.localhost`                      | `~/repos/metamodel-socratic-quizzes` (`python3 -m http.server 7105 --bind 127.0.0.1 --directory viewers/neel-bench`; NCRI vs ECI) |
-| 7106 | `gepa-inspect.localhost`                    | `~/repos/gepa-inspect` (`uv run inspect view --log-dir logs --port 7106 --host 127.0.0.1`; GEPA rollouts + reflections) |
 | 7107 | `voice-coach.localhost`                     | `~/repos/voice-coach` (Vite, port pinned in `vite.config.ts`; pitch-matching trainer) |
 | 7108 | `docvim.localhost`, `gvim.localhost`        | `~/repos/gvim` (launchd `com.robbie.gvim`; edit Google Docs as markdown in vim; Chrome shortcut `@gvim`) |
-| 7327 | `tinydiff.localhost`                        | `~/repos/tiny-diff`        |
 | 8765 | `cognitive.localhost`                       | `~/repos/cognitive-tests`  |
 | 8766 | `silkworm-aws-resource-dashboard.localhost` | `~/repos/silkworm`         |
 | 8767 | `sapient.localhost`                         | `~/repos/sapient`          |
 | 8768 | `silkworm-experiments.localhost`            | `~/repos/silkworm`         |
 | 5173 | `silkworm-experiments-ui.localhost`         | `~/repos/silkworm`         |
-| 8770 | `sapient-2.localhost`                       | `~/repos/sapient-2`        |
-| 8090 | `bloomy.localhost`                          | `~/repos/bloomy-light-mode`   |
-| 8091 | `2.bloomy.localhost`                        | `~/repos/bloomy-light-mode-2` |
-| 5181 | `platform-public.localhost`                | `~/repos/platform-public` (API 3020; Postgres 5463) |
-
-Bloomy uses `N.bloomy.localhost` rather than the `bloomy-N.localhost` shape the Sapient rows use.
-That's deliberate: `localhost` is not in the public suffix list, so every checkout shares the
-registrable domain `bloomy.localhost` and **one 1Password item covers every checkout**.
-`bloomy-2.localhost` would be its own registrable domain and would need its own item.
-
-Bloomy's Vite config hardcodes `port: 8080` with `strictPort` off, so checkouts silently drift to
-8081, 8082, … in start order — which would leave these hostnames pointing at whichever checkout
-booted first. The fix is per-checkout `.dev-port` files (globally gitignored, containing just the
-port number); `prd` reads that file and passes `--port N --strictPort` to Vite. A checkout without
-`.dev-port` behaves exactly as before.
-
-### Bloomy local Supabase stacks
-
-`supabase/config.toml` is tracked and names the PRODUCTION project ref, so every checkout that ran
-`supabase start` drove the SAME containers on the SAME default ports (54321–54324) — one shared
-stack for all the checkouts, and no way to run two at once.
-
-The fix is a per-checkout project under `.supabase-local/`, driven with the CLI's `--workdir` flag,
-so nothing tracked has to change:
-
-```bash
-supabase --workdir .supabase-local start
-```
-
-Its `supabase/migrations` and `supabase/functions` are symlinks back to the real tracked
-directories, so there is one copy of each on disk. Port block per checkout N is `54320 + (N-1)*10`,
-which leaves checkout 1 on the stock ports:
-
-| Checkout | project_id | API   | DB    | Studio |
-| -------- | ---------- | ----- | ----- | ------ |
-| (shared, legacy) | `tudrtkigpnmmccmudxwr` | 54321 | 54322 | 54323 |
-
-Point the app at it with a per-checkout `.env.local` (`VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY`) — **not** the repo's `.env`, which is a symlink to
-`bloomy-light-mode-2/.env` and shared by every checkout.
-
-Full write-up, including the edge-runtime/Deno setup, lives in that repo at
-`.claude/notes/local-supabase-stack.md`.
 
 Static apps served directly via Caddy's `file_server` (no port, no backend process):
 
@@ -202,8 +153,6 @@ Other reservations:
 | 5433  | Postgres (bastion-forwarded staging RDS) |
 | 5434  | Postgres (bastion-forwarded prod RDS)    |
 | 5435–5436 | Postgres, one per sapient checkout (see Sapient stack table above) |
-| 5443  | Postgres, `~/repos/deepresponse-core` (compose override; repo default is 5432) |
-| 5444–5462 | Postgres, one per `~/repos/deepresponse-core-N` checkout (N=2…20) (compose override; see deepresponse-core stack table) |
 | 18443 | Bitcoin Core regtest RPC, llm-provider-canaries (loopback only; integration tests) |
 | 19443–19462 | Dev ClickHouse SSM tunnel, one per `deepresponse-core*` checkout (`CLICKHOUSE_TUNNEL_PORT` in `.envrc.local`, read by `projects/dev_serving_tier/tunnel.sh` and `development/local_serving.py`; see deepresponse-core stack table) |
 
