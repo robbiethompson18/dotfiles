@@ -1,0 +1,72 @@
+#!/bin/bash
+# Keep the Mac awake with the lid closed, e.g. so agents keep running in a bag.
+#
+#   lid 2h     awake for 2 hours, then normal sleep again
+#   lid 45m    awake for 45 minutes (a bare number also means minutes)
+#   lid off    normal sleep now
+#   lid        show status
+#
+# `caffeinate` can't do this: closing the lid without an external display sleeps the Mac anyway.
+# `pmset disablesleep 1` blocks all sleep, lid included, and it survives a reboot. So a root
+# background process switches it back off when the time is up. Its pid and end time live in
+# $state_file. If the Mac reboots mid-window the restorer is gone: run `lid off`.
+
+set -euo pipefail
+
+state_file=/var/run/lid-restore # "<restorer pid> <end epoch>"
+
+sleep_disabled() { pmset -g | grep -qE '^ *SleepDisabled[[:space:]]+1'; }
+
+# Root only. Kill a pending restorer from an earlier `lid`, checking the pid is still ours.
+cancel_restorer() {
+  [[ -f $state_file ]] || return 0
+  local pid
+  read -r pid _ <"$state_file"
+  if ps -p "$pid" -o command= 2>/dev/null | grep -q -- '__restore'; then
+    pkill -P "$pid" 2>/dev/null || true # its `sleep`
+    kill "$pid" 2>/dev/null || true
+  fi
+  rm -f "$state_file"
+}
+
+case "${1:-}" in
+  "")
+    if ! sleep_disabled; then
+      echo "lid: off (normal sleep)"
+    elif [[ -f $state_file ]]; then
+      read -r _ end <"$state_file"
+      echo "lid: awake until $(date -r "$end" +%H:%M)"
+    else
+      echo "lid: awake with no end time (run 'lid off')"
+    fi
+    ;;
+  off)
+    sudo "$0" __off
+    echo "lid: off (normal sleep)"
+    ;;
+  __off)
+    cancel_restorer
+    pmset -a disablesleep 0
+    ;;
+  __start)
+    cancel_restorer
+    pmset -a disablesleep 1
+    nohup "$0" __restore "$2" </dev/null >/dev/null 2>&1 &
+    echo "$! $(($(date +%s) + $2))" >"$state_file"
+    ;;
+  __restore)
+    sleep "$2"
+    pmset -a disablesleep 0
+    rm -f "$state_file"
+    ;;
+  *)
+    if [[ ! $1 =~ ^([0-9]+)([mh]?)$ ]]; then
+      echo "usage: lid [<N>m | <N>h | off]" >&2
+      exit 1
+    fi
+    seconds=$((BASH_REMATCH[1] * 60))
+    [[ ${BASH_REMATCH[2]} == h ]] && seconds=$((seconds * 60))
+    sudo "$0" __start "$seconds"
+    echo "lid: awake until $(date -v+"${seconds}"S +%H:%M). Mind the heat in a bag."
+    ;;
+esac
