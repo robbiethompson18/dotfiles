@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# talk — agent sessions on this machine message each other through one append-only file per task.
+#
+#   talk <task>                       print the conversation so far
+#   talk <task> <name> say            append stdin as a message from <name>, stamped with the time
+#   talk <task> <name> wait [secs]    block until the newest message is someone else's, then print
+#                                     what the others said since <name> last spoke (default 3600s)
+#
+# The file is /tmp/talk/<task>.md. `wait` keeps no cursor: "the newest message isn't mine" is read
+# off the file each time, so nothing goes stale and a message that lands between a say and a wait
+# is still seen. The skill is claude/skills/talk.
+set -euo pipefail
+
+usage="usage: talk <task> [<name> say | <name> wait [secs]]"
+task="${1:?$usage}"
+conversation="/tmp/talk/$task.md"
+mkdir -p /tmp/talk
+touch "$conversation"
+
+if [ $# -eq 1 ]; then
+  cat "$conversation"
+  exit 0
+fi
+
+name="$2"
+case "$name" in *[!a-z0-9-]* | "") echo "name must be lowercase letters, digits and dashes" >&2 && exit 2 ;; esac
+my_header="## $name @ "
+# Strict enough that a "## Plan" heading inside a message body isn't taken for a new message.
+any_header='^## [a-z0-9-]+ @ [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] '
+
+case "${3:-}" in
+  say)
+    body="$(cat)"
+    # One printf is one write() under O_APPEND, so two agents speaking at once can't interleave.
+    printf '\n%s%s\n\n%s\n' "$my_header" "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$body" >>"$conversation"
+    ;;
+  wait)
+    deadline=$((SECONDS + ${4:-3600}))
+    while :; do
+      newest="$(grep -E "$any_header" "$conversation" | tail -1 || true)"
+      [ -n "$newest" ] && [ "${newest#"$my_header"}" = "$newest" ] && break
+      if [ "$SECONDS" -ge "$deadline" ]; then
+        echo "Nobody else has spoken yet. Run wait again to keep listening."
+        exit 0
+      fi
+      sleep 2
+    done
+    awk -v mine="$my_header" -v header="$any_header" '
+      $0 ~ header { show = (index($0, mine) != 1); if (!show) unread = "" }
+      show { unread = unread $0 "\n" }
+      END { printf "%s", unread }
+    ' "$conversation"
+    ;;
+  *)
+    echo "$usage" >&2
+    exit 2
+    ;;
+esac
