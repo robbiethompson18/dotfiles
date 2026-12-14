@@ -38,8 +38,16 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 2. **Doc modes:** `curl -sf http://127.0.0.1:7108/api/auth` must show `"authed":true`. Otherwise
    tell Robbie (`launchctl kickstart -k gui/$(id -u)/com.robbie.gvim`, sign in at
    `http://docvim.localhost`) and stop.
-3. If a watcher for this target is already running in this session, say so and stop.
-4. Spawn one background `general-purpose` subagent:
+3. **Doc modes: check the bridge can open the doc** before spawning anything:
+   `node ~/repos/gvim/scripts/gdoc.ts pull "$TMPDIR/watch-writing/probe.md" "<docs url>"`. The
+   bridge is signed into Robbie's personal Google account (`/api/auth` shows its email) and stays
+   there: gvim is an unverified OAuth app, so a Workspace account he isn't admin of (Redwood's)
+   probably can't authorize it. He shares every doc he wants watched with that personal account. A
+   `Google API 403` means he hasn't shared this one yet: ask him to share it, as Editor, with the
+   email `/api/auth` reports, and stop until he has. Don't share it yourself, don't re-auth the
+   bridge, and don't fall back to the Google Docs/Drive connectors.
+4. If a watcher for this target is already running in this session, say so and stop.
+5. Spawn one background `general-purpose` subagent:
    `Read ~/.claude/skills/watch-writing/SKILL.md and run its "Watcher loop" in <mode> mode for <path or docs url>.`
    Add where the piece's facts live, if you know. Tell Robbie the mode, that it stops after two idle
    hours, and that he can stop it sooner.

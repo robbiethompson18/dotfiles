@@ -72,7 +72,7 @@ alias cd1="cd .."
 alias cd2="cd ../.."
 alias cd3="cd ../../.."
 alias cd4="cd ../../../.."
-alias cdrw="cd ~/repos/writing" # Redwood writing projects
+alias cdrw="cd ~/repos/writing-redwood" # Redwood writing projects
 alias ..="cd .."
 alias .="pwd"
 
