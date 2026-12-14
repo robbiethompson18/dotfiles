@@ -23,16 +23,17 @@ alias clpr="claude --resume"
 # Use this, not clpr, on a session that is still open in another tab: resuming it puts two terminals
 # on one session id, sharing a transcript, and only one gets Remote Control.
 alias clpf="claude --resume --fork-session"
+# Opus for one session, for when the profile's default is Fable. The default is whatever /model
+# last saved in the profile's own settings.json (not in git); --model doesn't write there.
+alias clpo="claude --model opus"
 # Redwood-org Claude, logged in with Robbie's rdwrs.com SSO account (`/login` once in ~/.claude-rwrs).
 # CLAUDE_CONFIG_DIR gives the profile its own login (the Keychain entry is keyed to the dir),
 # .claude.json, session history and default model; setup-symlinks.sh links the shared
 # CLAUDE.md/skills into it. `claude` here still expands to the alias above.
 alias clr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude"
 alias clrr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume"
-# Pin the model for one session, whatever /model last saved as this profile's default. --model
-# doesn't write to settings.json. There is no clr fork alias: ccr forks when it needs to.
+alias clrf="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume --fork-session"
 alias clro="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --model opus"
-alias clrf="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --model fable"
 # SPAR-account Claude. CLAUDE_CONFIG_DIR gives it its own login (Keychain entry is keyed to the dir).
 alias cls="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude"
 alias clsr="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude --resume"
