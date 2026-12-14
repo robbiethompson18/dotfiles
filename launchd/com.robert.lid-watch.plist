@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.robert.lid-watch</string>
+
+    <!-- Every lid close keeps the Mac awake for a while, then lets it sleep. See bin/lid. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/robbie/repos/dotfiles/bin/lid</string>
+        <string>__watch</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/lid-watch.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/lid-watch.log</string>
+</dict>
+</plist>
