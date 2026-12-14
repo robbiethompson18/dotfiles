@@ -29,7 +29,10 @@ alias clpf="claude --resume --fork-session"
 # CLAUDE.md/skills into it. `claude` here still expands to the alias above.
 alias clr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude"
 alias clrr="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume"
-alias clrf="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --resume --fork-session"
+# Pin the model for one session, whatever /model last saved as this profile's default. --model
+# doesn't write to settings.json. There is no clr fork alias: ccr forks when it needs to.
+alias clro="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --model opus"
+alias clrf="CLAUDE_CONFIG_DIR=\$HOME/.claude-rwrs claude --model fable"
 # SPAR-account Claude. CLAUDE_CONFIG_DIR gives it its own login (Keychain entry is keyed to the dir).
 alias cls="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude"
 alias clsr="CLAUDE_CONFIG_DIR=\$HOME/.claude-spar claude --resume"
