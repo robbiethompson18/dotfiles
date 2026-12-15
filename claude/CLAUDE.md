@@ -191,6 +191,16 @@ Applies to evals, training runs (SFT, RL) and anything else that calls or trains
 - Default to 500 concurrent calls for LLM API work. Robbie is very happy for you to hit 429s and
   binary-search down to what the provider takes.
 
+## API keys
+
+When the session runs on Robbie's Redwood Claude account (the one that drives teal Chrome), pay for
+model and compute APIs with Redwood keys, never his personal ones. A personal key in the shell there
+is a mistake: say so instead of using it or asking him to top it up. If there is no Redwood key for
+the vendor, create one in the vendor's Redwood org through teal Chrome, named by Redwood's
+convention (`{project-id}_{owner-id}_{label}_kill-{YYYY-MM-DD}`, hyphens between words inside a
+section), with an expiry and a spend limit, and put it in the repo's gitignored `.envrc.local`
+without printing it. Robbie types any emailed verification code himself.
+
 ## Memory limits (oom-guard)
 
 On Robbie's Macs, `oom-guard` (`~/repos/dotfiles/bin/oom-guard`) SIGKILLs processes you spawn,
