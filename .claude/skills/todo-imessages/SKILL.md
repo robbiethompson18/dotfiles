@@ -53,7 +53,9 @@ doc and also list the todo. If you can't tell what a note means, quote it and as
 
 ## 3. Add reading to the doc
 
-The doc URL and tab IDs are in `~/.claude/docs/stack-doc.md` (private repo). Load the
+The doc URL and tab IDs are in `~/.claude/docs/stack-doc.md` (private repo). Work todos (Redwood,
+research ideas tied to his job) go in his separate Redwood stack doc instead; the same note has its
+URL, layout, and how to add a sub-bullet. Load the
 `google-workspace` skill before the first Docs call.
 
 - Dedupe against every tab of the doc first, not only Reading List. He often files things by hand
