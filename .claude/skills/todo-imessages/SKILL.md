@@ -19,8 +19,8 @@ This repo is public. Nothing from the notes goes into a file here.
 python3 .claude/skills/todo-imessages/self_messages.py
 ```
 
-It prints the last marker and every note since, oldest first. `--markers` lists recent markers,
-`--since "YYYY-MM-DD"` overrides the cutoff. Tell Robbie the marker date before anything else.
+It prints the last marker and every note since, oldest first. `--markers` lists recent markers.
+Tell Robbie the marker date before anything else.
 
 What the script already handles, so you don't redo it:
 
@@ -41,9 +41,12 @@ mid-token, e.g. with `.eyJ`). Treat the pair as one link.
   ("X post LW"). These go in the doc (step 3).
 - **Todo**: anything with an action. Errands, people to contact, things to buy, book or apply for
   (application forms and residency pages are todos, not reading), things to look into.
-- **Everything else**: blog post ideas, research ideas, workout logs, journal entries, drafts of
-  texts to other people, links to his own docs, chats and repos. List these under their own
+- **Everything else**: blog post ideas, research ideas, journal entries, drafts of texts to other
+  people, links to his own docs, chats and repos. List these under their own
   headings. Don't file them anywhere unless he asks; the Stack doc has a Blog ideas tab if he does.
+
+Skip workout logs (lists of exercises, reps, runs) entirely. He writes them for himself; don't
+list or mention them.
 
 If a note fits two buckets (a contest announcement he probably wants to enter), add the link to the
 doc and also list the todo. If you can't tell what a note means, quote it and ask.

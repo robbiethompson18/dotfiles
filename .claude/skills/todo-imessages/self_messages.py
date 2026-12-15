@@ -2,7 +2,6 @@
 """Print Robbie's iMessage notes-to-self since the last "done" marker.
 
   self_messages.py                       notes since the most recent marker
-  self_messages.py --since "2026-10-06"  notes since a local date/time instead
   self_messages.py --markers             list the last 10 markers and exit
   self_messages.py --mark-done           send a new marker to the self-chat
 
@@ -108,9 +107,6 @@ def mark_done(messages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--since", help='local "YYYY-MM-DD" or "YYYY-MM-DD HH:MM" instead of the marker'
-    )
     parser.add_argument("--markers", action="store_true", help="list the last 10 markers and exit")
     parser.add_argument("--mark-done", action="store_true", help="send a new done marker and exit")
     args = parser.parse_args()
@@ -127,15 +123,10 @@ def main():
             print(f"{format_time(unix_time)}  {text}")
         return
 
-    if args.since:
-        since_format = "%Y-%m-%d %H:%M" if " " in args.since else "%Y-%m-%d"
-        cutoff = datetime.datetime.strptime(args.since, since_format).timestamp()
-        print(f"since {args.since} (--since)")
-    elif markers:
-        cutoff = markers[-1][1]
-        print(f"last marker: {format_time(cutoff)}  {markers[-1][3]}")
-    else:
-        raise SystemExit("no done marker found; pass --since")
+    if not markers:
+        raise SystemExit("no done marker found")
+    cutoff = markers[-1][1]
+    print(f"last marker: {format_time(cutoff)}  {markers[-1][3]}")
 
     notes = [m for m in messages if m[1] > cutoff]
     print(f"{len(notes)} notes since then\n")
