@@ -135,6 +135,12 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
   `~/.claude/skills/watch-writing/gdoc-images.md`: a private Drive upload plus the Docs Insert menu
   in Chrome. Never hand back a list of PNG paths because "agents can't add images". Only if that
   route fails two or three times, reply with the paths and what failed.
+- **Pasted fonts.** Your file can't show fonts, so text Robbie pasted can sit in the wrong font or
+  size (footnotes especially) without you seeing it. End every pass, after your last push, with
+  `$G fonts "$F" --fix`. It resets body text in a font that is neither the doc's Normal text font
+  nor monospace, sets footnote text to 10pt, and leaves fonts alone in a doc whose look comes from
+  direct formatting. Log each line it prints. If it fails because the doc changed under it, leave it
+  for the next pass.
 - No tables: leave the note and reply with what you'd put there.
 - Delete handled blank-filling notes with no done marker.
 - Docs comments only when he asks:
