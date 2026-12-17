@@ -32,7 +32,7 @@
   enable "Launch Hammerspoon at login" in its preferences. Does window snapping and the hotkeys.
 - Agent API keys: `brew install --cask 1password 1password-cli`, turn on Settings → Developer →
   "Integrate with 1Password CLI", then run `agent-secret login`. Agents on the machine can then use
-  the Agents vault (`bin/agent-secret`) and nothing else in 1Password.
+  the Agents-Personal vault (`bin/agent-secret`) and nothing else in 1Password.
 - Maccy (clipboard history): Launch at login; popup hotkey Option+Command+C.
 - iTerm2: Settings → Keys → Navigation Shortcuts: Command selects a tab, Option selects a split
   pane. Launch at login, keep in Dock. Profile settings sync via `iterm2/` (load from the plist).
