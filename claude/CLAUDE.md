@@ -201,6 +201,11 @@ convention (`{project-id}_{owner-id}_{label}_kill-{YYYY-MM-DD}`, hyphens between
 section), with an expiry and a spend limit, and put it in the repo's gitignored `.envrc.local`
 without printing it. Robbie types any emailed verification code himself.
 
+Personal API keys live in the "Agents" 1Password vault, which agents read without Touch ID. Run
+`agent-secret list`, then `agent-secret run NAME -- <cmd>`, which keeps the value out of your
+transcript. Never take a key from another repo's `.env`; if one is missing, ask Robbie to add it.
+Personal keys only: don't store a Redwood or other work key there, or use these for work.
+
 ## Memory limits (oom-guard)
 
 On Robbie's Macs, `oom-guard` (`~/repos/dotfiles/bin/oom-guard`) SIGKILLs processes you spawn,
