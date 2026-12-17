@@ -68,9 +68,9 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 ### A pass
 
 1. **Find the work.** Notes: `grep -nE '@c(laude)?([^a-zA-Z0-9_]|$)' "$F"` (`@claudereviewer` is not
-   one; `@x` + an instruction is a typo for `@c`). Placeholders: `XX`, `TK`, `???`, `N%`, a bare
-   `x`/`y` for a number or name, `[link]`, `[cite]`, `[number]`, `(source?)`. Typos: changed lines
-   only (all on the first pass).
+   one; `@x` + an instruction is a typo for `@c`). Placeholders: anything in `{curly brackets}`,
+   `XX`, `TK`, `???`, `N%`, a bare `x`/`y` for a number or name, `[link]`, `[cite]`, `[number]`,
+   `(source?)`. Typos: changed lines only (all on the first pass).
 2. **Leave paragraphs he's typing in.** Fix typos and placeholders only in paragraphs that end in
    sentence punctuation and didn't change in this diff. Notes are handled wherever they are.
 3. **Notes.** Do exactly what each asks. Research numbers properly; no hedging.
@@ -78,8 +78,11 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
      delete the note and its brackets.
    - Anything else, or unclear: a reply, in the mode's channel, even if it reads like "write this in
      the body".
-4. **Placeholders.** Fill only when unambiguous; links are `[text](url)`. Otherwise log it. A note
-   attached to a placeholder governs it.
+4. **Placeholders.** `{curly brackets}` are a standing request, in every piece: always fill them,
+   researching the value as you would for a note, and replace the brackets too (`{x} mm` → `40 mm`).
+   No reply needed; you may leave a short one when the fill was ambiguous (several plausible values,
+   or you guessed what he meant). Other placeholders: fill only when unambiguous, otherwise log it.
+   Links are `[text](url)`. A note attached to a placeholder governs it.
 5. **Typos.** Real misspellings, doubled words, wrong homophones, agreement slips, broken markdown
    or links. Never style, word choice, US/UK spelling, casual spellings, or text inside notes and
    comments.
