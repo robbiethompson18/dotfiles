@@ -198,13 +198,13 @@ model and compute APIs with Redwood keys, never his personal ones. A personal ke
 is a mistake: say so instead of using it or asking him to top it up. If there is no Redwood key for
 the vendor, create one in the vendor's Redwood org through teal Chrome, named by Redwood's
 convention (`{project-id}_{owner-id}_{label}_kill-{YYYY-MM-DD}`, hyphens between words inside a
-section), with an expiry and a spend limit, and put it in the repo's gitignored `.envrc.local`
-without printing it. Robbie types any emailed verification code himself.
+section), with an expiry and a spend limit, and store it without printing it where the API keys
+note (under Docs) says. Robbie types any emailed verification code himself.
 
-Personal API keys live in the "Agents-Personal" 1Password vault, which agents read without Touch ID. Run
+API keys live in the "Agents-Personal" 1Password vault, which agents read without Touch ID. Run
 `agent-secret list`, then `agent-secret run NAME -- <cmd>`, which keeps the value out of your
 transcript. Never take a key from another repo's `.env`; if one is missing, ask Robbie to add it.
-Personal keys only: don't store a Redwood or other work key there, or use these for work.
+The API keys note says which names are personal and which are for work. Never use one for the other.
 
 ## Memory limits (oom-guard)
 
@@ -266,6 +266,8 @@ Keep it that way: identifiers go in the note, never in this index line.
 - [Hammerspoon hotkeys dead — read when Hyper mode / any hs.hotkey stops firing](docs/hammerspoon-secure-input.md)
   — Secure Keyboard Input diagnosis, the iTerm2 refcount leak, when an iTerm2 restart fixes it and
   when only a logout does (dead holder PID)
+- [API keys — read before using, creating, renewing or storing any API key](docs/api-keys.md)
+  — which key names exist and which account each is for, where a new one goes, when each expires
 - [Health insurance — read when Robbie asks about Covered California, his health plan, or paying a premium](docs/health-insurance.md)
   — which carrier the plan is actually with, payment status and open items, how to reach the pay page
 - [Retirement accounts — read when Robbie asks about his 401(k)s/IRAs or the pending 401(k) rollover check](docs/retirement-accounts.md)
