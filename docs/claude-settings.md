@@ -57,6 +57,14 @@ Costs: the shared layer also sits above a repo's `.claude/settings.json`, so a p
 override a shared scalar key (lists like `permissions.allow` still merge). Launches that bypass the
 alias (IDE extension, desktop app, scripts calling the binary) see only the per-profile file.
 
+Effort is one case of that. Through the alias every profile gets `effortLevel: "high"` from the
+shared file. Without it Fable 5.2 starts at its built-in medium. A top-level `effortLevel` in a
+profile's own file does not change that (tested 2026-12-17 on Claude Code 2.1.352 with `high` and
+`xhigh`: still medium), although the same key in a `--settings` file does. The per-model key works
+in both places. So `~/.claude-rwrs/settings.json` carries
+`"modelSettings": {"claude-fable-5-2": {"effortLevel": "high"}}`, set by hand on one Mac, not by
+`setup-symlinks.sh`. To check what a launch gets, have the session run `echo $CLAUDE_EFFORT`.
+
 Claude Code does not read a user-scope `~/.claude/settings.local.json` (`settings.local.json` is
 project-scope only); anything in one is inert. Delete it if a machine grows one.
 
