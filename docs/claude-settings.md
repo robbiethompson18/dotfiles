@@ -60,10 +60,13 @@ alias (IDE extension, desktop app, scripts calling the binary) see only the per-
 Effort is one case of that. Through the alias every profile gets `effortLevel: "high"` from the
 shared file. Without it Fable 5.2 starts at its built-in medium. A top-level `effortLevel` in a
 profile's own file does not change that (tested 2026-12-17 on Claude Code 2.1.352 with `high` and
-`xhigh`: still medium), although the same key in a `--settings` file does. The per-model key works
-in both places. So `~/.claude-rwrs/settings.json` carries
+`xhigh`: still medium), although the same key in a `--settings` file does. Per the settings
+reference this is by design: Claude Code ignores the user file's top-level `effortLevel` for Opus
+5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer, which all default to medium. The per-model key
+works in both places and is what `/effort` writes. So `~/.claude-rwrs/settings.json` carries
 `"modelSettings": {"claude-fable-5-2": {"effortLevel": "high"}}`, set by hand on one Mac, not by
-`setup-symlinks.sh`. To check what a launch gets, have the session run `echo $CLAUDE_EFFORT`.
+`setup-symlinks.sh`. Keys are full model IDs, so a new model needs a new entry. To check what a
+launch gets, have the session run `echo $CLAUDE_EFFORT`.
 
 Claude Code does not read a user-scope `~/.claude/settings.local.json` (`settings.local.json` is
 project-scope only); anything in one is inert. Delete it if a machine grows one.
