@@ -78,6 +78,7 @@ Caddy-routed apps (have a `*.localhost` hostname):
 | 7101 | `birds.localhost`                           | `~/repos/whimsy-projects/heard-today` |
 | 7107 | `voice-coach.localhost`                     | `~/repos/voice-coach` (Vite, port pinned in `vite.config.ts`; pitch-matching trainer) |
 | 7108 | `docvim.localhost`, `gvim.localhost`        | `~/repos/gvim` (launchd `com.robbie.gvim`; edit Google Docs as markdown in vim; Chrome shortcut `@gvim`) |
+| 7109 | none (loopback OAuth callback only)         | `~/repos/twitter` (listens only while `twitter.cli authorize` runs) |
 | 8765 | `cognitive.localhost`                       | `~/repos/cognitive-tests`  |
 | 8766 | `silkworm-aws-resource-dashboard.localhost` | `~/repos/silkworm`         |
 | 8767 | `sapient.localhost`                         | `~/repos/sapient`          |
