@@ -68,3 +68,18 @@ substitute.
 - The docs promise a nested `AGENTS.md` loads when Claude reads a file in its directory. For
   `CLAUDE.md` they say read, write or edit. Only Read was tested.
 - Claude Code older than 2.1.277 ignores `AGENTS.md` entirely.
+- Every `AGENTS.md` under a repo is now a candidate instruction file, including ones in vendored
+  repos and env fixtures that ship an `AGENTS.md` to a model. Before the rename those never loaded,
+  because the root `CLAUDE.md` switched the fallback off. `claudeMdExcludes` in the project's
+  `.claude/settings.json` blocks an `AGENTS.md` the same way it blocks a `CLAUDE.md` (tested with a
+  nested file). The O-lens repo excludes its vendored fixtures this way.
+- External imports such as `@~/.claude/personal-repo-rules.md` only load in a project where the
+  external-imports dialog was accepted for that config dir (`bin/claude-trusted` pre-answers it). In
+  a project that was never opened under a profile, `claude -p "/context"` lists `AGENTS.md` without
+  the import. That is per-project approval state, not a rename problem.
+
+## What was not migrated
+
+`platform`, `research-devboxes` and `oh-my-zsh` are shared, `silkworm` is a dormant repo in another
+org, and the six local-only repos under `~/repos/no-remote-exists` have no remote to push to. They
+keep `CLAUDE.md` plus the symlink, which still works with the both-files setting on.
