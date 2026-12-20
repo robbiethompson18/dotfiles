@@ -48,14 +48,14 @@ ccr() {
     # eval, so `claude` expands to the alias as it is now: .zshrc redefines it after this file loads.
     (cd "$dir" && eval "${config_dir:+CLAUDE_CONFIG_DIR=$config_dir }claude $resume_args")
 }
-# Codex mirrors the Claude split: `co` + p/w, never a bare `co`, so the account is
-# always explicit. CODEX_HOME gives the work root its own auth.json and session
+# Codex mirrors the Claude split: `co` + p/r, never a bare `co`, so the account is
+# always explicit. CODEX_HOME gives the Redwood root its own auth.json and session
 # history; setup-symlinks.sh links the shared config.toml/AGENTS.md/skills into
 # both. `codex` here still expands to the alias above.
 alias cop="codex"        # personal-account codex (~/.codex)
 alias copf="codex fork"
-alias cow="CODEX_HOME=\$HOME/.codex-work codex"
-alias cowf="CODEX_HOME=\$HOME/.codex-work codex fork"
+alias cor="CODEX_HOME=\$HOME/.codex-rwrs codex"   # Redwood ChatGPT seat (rdwrs.com SSO)
+alias corf="CODEX_HOME=\$HOME/.codex-rwrs codex fork"
 
 # tmux
 alias ta="tmux attach -t"

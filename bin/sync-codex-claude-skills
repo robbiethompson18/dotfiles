@@ -9,7 +9,7 @@ if [ ! -d "$source_dir" ]; then
     exit 1
 fi
 
-# One pass per Codex root. ~/.codex and ~/.codex-work hold different logins but
+# One pass per Codex root. ~/.codex and ~/.codex-rwrs hold different logins but
 # share the same skills, so both get the same symlinks.
 sync_root() {
     local target_dir="$1/skills"
@@ -52,7 +52,7 @@ sync_root() {
     done
 }
 
-for codex_root in "$HOME/.codex" "$HOME/.codex-work"; do
+for codex_root in "$HOME/.codex" "$HOME/.codex-rwrs"; do
     echo "==> $codex_root/skills"
     sync_root "$codex_root"
 done

@@ -23,10 +23,10 @@ session history to `CLAUDE_CONFIG_DIR`):
 
 - `settings.json` is **not** symlinked; see below.
 - `CLAUDE.md` → `claude/CLAUDE.md`: global instructions. Also linked as `AGENTS.md` into
-  `~/.codex` and `~/.codex-work`.
+  `~/.codex` and `~/.codex-rwrs`.
 - `personal-repo-rules.md` → `claude/personal-repo-rules.md`: imported by personal repos' CLAUDE.md.
 - `skills/` → `claude/skills/`. Mirrored into Codex by `bin/sync-codex-claude-skills`.
-- `codex/config.toml` → `~/.codex/config.toml` and `~/.codex-work/config.toml`, but gitignored:
+- `codex/config.toml` → `~/.codex/config.toml` and `~/.codex-rwrs/config.toml`, but gitignored:
   Codex rewrites it in place with per-repo trust entries, so it is per machine, not synced.
 - `docs/` → `~/repos/dotfiles-private/claude-notes/` (private).
 - `plugins/blocklist.json`, `plugins/config.json` → `claude/plugins/`. The rest of

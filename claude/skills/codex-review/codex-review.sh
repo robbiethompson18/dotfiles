@@ -32,15 +32,15 @@ done
 
 # --- account selection -------------------------------------------------------
 # Auth lives in $CODEX_HOME/auth.json, so a second subscription is just a second
-# CODEX_HOME -- the same variable the `cop`/`cow` aliases set. Deliberately no
+# CODEX_HOME -- the same variable the `cop`/`cor` aliases set. Deliberately no
 # second variable of our own: a work repo that exports CODEX_HOME via direnv gets
 # the work seat for interactive `codex` AND for this script, so an agent can never
 # review on one account while the terminal beside it burns the other's quota.
 case "$ACCOUNT" in
   personal) export CODEX_HOME="$HOME/.codex" ;;
-  work)     export CODEX_HOME="$HOME/.codex-work" ;;
+  rwrs)     export CODEX_HOME="$HOME/.codex-rwrs" ;;
   "")       export CODEX_HOME="${CODEX_HOME:-$HOME/.codex}" ;;
-  *) echo "unknown --account: $ACCOUNT (want: personal|work)" >&2; exit 2 ;;
+  *) echo "unknown --account: $ACCOUNT (want: personal|rwrs)" >&2; exit 2 ;;
 esac
 
 if [ ! -f "$CODEX_HOME/auth.json" ]; then

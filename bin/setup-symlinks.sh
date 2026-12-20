@@ -109,14 +109,15 @@ for CLAUDE_DIR in "$HOME/.claude" "$HOME/.claude-rwrs" "$HOME/.claude-spar"; do
     create_symlink "$HOME/repos/dotfiles/claude/plugins/config.json" "$CLAUDE_DIR/plugins/config.json" "$CLAUDE_DIR/plugins/config.json"
 done
 
-# Codex config. Two roots, mirroring ~/.claude and ~/.claude-work: config.toml,
-# AGENTS.md and skills are shared, while auth.json and session history stay per-root
-# so the work ChatGPT seat and the personal plan never share a quota window.
+# Codex config. Two roots, one per ChatGPT account (personal plan, Redwood seat),
+# mirroring the Claude dirs above: config.toml, AGENTS.md and skills are shared, while
+# auth.json and session history stay per-root so the seat and the personal plan never
+# share a quota window.
 # Codex resolves all of this from $CODEX_HOME and errors if that path is missing,
-# so the mkdir has to happen before any `codex` invocation against the work root.
+# so the mkdir has to happen before any `codex` invocation against a non-default root.
 # codex/config.toml is gitignored (Codex rewrites it with per-repo trust entries), so
-# it is shared between the two roots on one machine but not between machines.
-for CODEX_DIR in "$HOME/.codex" "$HOME/.codex-work"; do
+# it is shared between the roots on one machine but not between machines.
+for CODEX_DIR in "$HOME/.codex" "$HOME/.codex-rwrs"; do
     mkdir -p "$CODEX_DIR"
     create_symlink "$HOME/repos/dotfiles/claude/CLAUDE.md" "$CODEX_DIR/AGENTS.md" "$CODEX_DIR/AGENTS.md"
     touch "$HOME/repos/dotfiles/codex/config.toml"

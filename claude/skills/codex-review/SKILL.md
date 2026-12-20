@@ -28,7 +28,7 @@ It's faster than waiting for a github PR bot.
 | `codex-review.sh --ask "..."` | free-text consult, no review framing |
 | `codex-review.sh --fix` | review, then let Codex fix its own findings (**P1 only** by default) |
 
-Other flags: `--fix-threshold P1|P2` (default `P1`), `--account work|personal`,
+Other flags: `--fix-threshold P1|P2` (default `P1`), `--account personal|rwrs`,
 `--timeout <sec>` (default 1200), `--model <name>`.
 
 Output lands in `.git/codex-review/` — inside `.git`, so it is per-checkout and can never be
@@ -97,7 +97,7 @@ Codex auth lives in `$CODEX_HOME/auth.json`, so a second subscription is just a 
 | root | account | interactive alias |
 | --- | --- | --- |
 | `~/.codex` | personal ChatGPT | `cop` / `copf` |
-| `~/.codex-work` | Asymmetric work seat | `cow` / `cowf` |
+| `~/.codex-rwrs` | Redwood ChatGPT seat | `cor` / `corf` |
 
 `config.toml`, `AGENTS.md` and `skills/` are symlinked into both from dotfiles, so the two roots
 differ only in `auth.json` and session history.
@@ -105,7 +105,7 @@ differ only in `auth.json` and session history.
 **This script inherits `CODEX_HOME` rather than defining its own variable.** If a repo exports
 `CODEX_HOME` (direnv, `.envrc.local`), both interactive `codex` and this script use that seat —
 an agent can never review on one account while the terminal beside it burns the other's quota.
-`--account personal|work` overrides for one invocation. With nothing set, it falls back to
+`--account personal|rwrs` overrides for one invocation. With nothing set, it falls back to
 `~/.codex`.
 
 If the resolved root has no `auth.json`, the script prints the exact login command and exits 3.
