@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sapient Review"
+  short_description: "Quiz me on my due cards with instant feedback"
+  default_prompt: "Use $sapient-review to quiz me on my due quick cards and record my answers in Sapient."
