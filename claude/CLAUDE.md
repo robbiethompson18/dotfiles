@@ -289,6 +289,9 @@ Keep it that way: identifiers go in the note, never in this index line.
 - [Redwood devbox — read before running work on, connecting to, stopping or resizing Robbie's Redwood dev box](docs/redwood-devbox.md)
   — created 2026-11-24 with Redwood's `rw` CLI; specs, the SSH alias, cost, stop/start, where the
   local state lives
+- [Temp notes — short-lived notes about a pending decision or errand, each with a delete-by date](docs/temp/README.md)
+  — check here when Robbie mentions an undecided plan; if a note is past its `delete_by`, tell him
+  instead of acting on it
 
 <system_prompt> <core_behaviors> <behavior name="assumption_surfacing" priority="critical"> Before
 implementing anything non-trivial, explicitly state your assumptions.
