@@ -74,7 +74,6 @@ Caddy-routed apps (have a `*.localhost` hostname):
 | 6006 | `tblocal.localhost`                         | TensorBoard (local)        |
 | 6007 | `tbvm.localhost`                            | TensorBoard (VM)           |
 | 7000 | `rwmt.localhost`, `robbiewmthompson.localhost` (http+https, `tls internal`) | `~/repos/personal-website` |
-| 7100 | `inbox.localhost`                           | `~/repos/inbox`            |
 | 7101 | `birds.localhost`                           | `~/repos/whimsy-projects/heard-today` |
 | 7107 | `voice-coach.localhost`                     | `~/repos/voice-coach` (Vite, port pinned in `vite.config.ts`; pitch-matching trainer) |
 | 7108 | `docvim.localhost`, `gvim.localhost`        | `~/repos/gvim` (launchd `com.robbie.gvim`; edit Google Docs as markdown in vim; Chrome shortcut `@gvim`) |

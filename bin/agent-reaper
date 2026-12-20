@@ -229,7 +229,8 @@ kill_target() {
   local -a alive=()
   local -a remaining=()
 
-  validate_target "$pid" "$expected_kind" "$expected_tty" "$expected_cksum"
+  # `|| return 1`, not bare: the watcher calls kill_target inside an `if`, where `set -e` is off.
+  validate_target "$pid" "$expected_kind" "$expected_tty" "$expected_cksum" || return 1
   while IFS= read -r target; do
     targets+=("$target")
   done < <(process_tree "$pid")

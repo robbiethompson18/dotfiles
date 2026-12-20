@@ -19,10 +19,11 @@
 - Disables macOS press-and-hold so holding a key repeats it
 - Symlinks `.zshrc`, `.vimrc`, `.gitconfig`, Claude/Codex config, VS Code settings, Hammerspoon
   config and `.terraformrc` into this repo, so a `git pull` updates them
-- Installs four launchd agents (`launchd/`, via `bin/install-launchd-agent`): weekly dotfiles pull,
-  agent-reaper (lets Claude/Codex sessions retire themselves), oom-guard (kills runaway agent
-  processes), disk-sweep (hourly scratchpad and Docker image cleanup). A fifth, main-checkout-pull,
-  is installed by hand only on the Mac with the reference checkouts it keeps on origin/main
+- Installs three launchd agents (`launchd/`, via `bin/install-launchd-agent`): agent-reaper (lets
+  Claude/Codex sessions retire themselves), oom-guard (kills runaway agent processes) and
+  backlight-keys. Another, main-checkout-pull, is installed by hand only on the Mac with the
+  reference checkouts it keeps on origin/main. Nothing pulls this repo automatically: after a
+  `git pull` that moves a linked file, re-run `bin/setup-symlinks.sh`
 
 # 3) App settings after install
 

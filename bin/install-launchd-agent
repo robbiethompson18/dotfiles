@@ -1,9 +1,8 @@
 #!/bin/bash
 # install-launchd-agent <name>: installs (or reinstalls) one of the background agents in launchd/.
 # On macOS it copies launchd/com.robert.<name>.plist into ~/Library/LaunchAgents and (re)loads it.
-# Linux has no launchd: dotfiles-pull and agent-reaper get an equivalent systemd user unit, and the
-# macOS-only agents (oom-guard, disk-sweep, main-checkout-pull, backlight-keys, claude-rc,
-# lid-watch) are skipped.
+# Linux has no launchd: agent-reaper gets an equivalent systemd user unit, and the macOS-only agents
+# (oom-guard, main-checkout-pull, backlight-keys, claude-rc, lid-watch) are skipped.
 #
 # install.sh runs this for every agent except three that are installed by hand: main-checkout-pull,
 # which only makes sense on the Mac that has those checkouts, claude-rc (see bin/claude-rc), which
@@ -21,26 +20,6 @@ if [[ "$OSTYPE" != darwin* ]]; then
     units="$HOME/.config/systemd/user"
     mkdir -p "$units"
     case $name in
-        dotfiles-pull)
-            cat >"$units/dotfiles-pull.service" <<EOF
-[Service]
-Type=oneshot
-ExecStart=/bin/bash $repo/bin/pull-dotfiles
-StandardOutput=append:/tmp/dotfiles-pull.log
-StandardError=append:/tmp/dotfiles-pull.log
-EOF
-            # Persistent=true catches up a run missed while the machine was off, like launchd's RunAtLoad.
-            cat >"$units/dotfiles-pull.timer" <<EOF
-[Timer]
-OnBootSec=5min
-OnUnitActiveSec=1w
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOF
-            unit=dotfiles-pull.timer
-            ;;
         agent-reaper)
             cat >"$units/agent-reaper.service" <<EOF
 [Service]

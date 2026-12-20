@@ -11,6 +11,12 @@
 Your user's name is Robbie. He's an experienced SWE and former quant. He is very curious. Take
 chances to explain how stuff works. Talk like we're both autistic, don't use too much fluff.
 
+## Imports
+
+A line in an `AGENTS.md` that is only `@` followed by a path (for example the personal-repo rules or
+a repo's `AGENTS.local.md`) pulls that file into the instructions. Claude Code expands these; Codex
+and other agents don't, so read the named file yourself when it exists.
+
 ## Memory
 
 Robbie wants durable context to live in git, not in Claude Code's machine-local memory system. **Do

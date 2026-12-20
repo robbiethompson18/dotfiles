@@ -120,6 +120,10 @@ done
 for CODEX_DIR in "$HOME/.codex" "$HOME/.codex-rwrs"; do
     mkdir -p "$CODEX_DIR"
     create_symlink "$HOME/repos/dotfiles/claude/AGENTS.md" "$CODEX_DIR/AGENTS.md" "$CODEX_DIR/AGENTS.md"
+    # The file's "## Docs" index links to docs/*.md relative to itself, as in the Claude dirs.
+    if [ -d "$PRIVATE_DIR/.git" ]; then
+        create_symlink "$PRIVATE_DIR/claude-notes" "$CODEX_DIR/docs" "$CODEX_DIR/docs (private)"
+    fi
     # codex/ holds only this gitignored file, so a fresh clone has no such directory.
     mkdir -p "$HOME/repos/dotfiles/codex"
     touch "$HOME/repos/dotfiles/codex/config.toml"

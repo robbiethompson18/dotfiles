@@ -43,11 +43,11 @@ fi
 ./setup-vim.sh
 
 # Background agents (launchd on macOS, systemd on Linux; see bin/install-launchd-agent):
-# weekly dotfiles pull, agent-reaper (lets Claude/Codex sessions request retirement), oom-guard
-# (kills runaway agent processes before they OOM the Mac), disk-sweep (hourly scratchpad and Docker
-# image cleanup), backlight-keys (F5/F6 dim/brighten the MacBook keyboard backlight).
+# agent-reaper (lets Claude/Codex sessions request retirement), oom-guard (kills runaway agent
+# processes before they OOM the Mac), backlight-keys (F5/F6 dim/brighten the MacBook keyboard
+# backlight).
 # main-checkout-pull is installed by hand on the Mac that has those checkouts.
-for agent in dotfiles-pull agent-reaper oom-guard disk-sweep backlight-keys; do
+for agent in agent-reaper oom-guard backlight-keys; do
     ./install-launchd-agent "$agent"
 done
 
@@ -66,7 +66,7 @@ echo "  • Brew installed"
 echo "  • Common brew packages installed"
 echo "  • Common applications installed (Chrome, iTerm2, VS Code, Hammerspoon)"
 echo "  • macOS key repeat enabled (press-and-hold disabled)"
-echo "  • Background agents: weekly dotfiles pull, agent-reaper, oom-guard, disk-sweep"
+echo "  • Background agents: agent-reaper, oom-guard"
 echo ""
 echo "Note: See docs/claude-settings.md for info about Claude settings."
 echo ""
