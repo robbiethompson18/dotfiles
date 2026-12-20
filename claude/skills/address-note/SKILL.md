@@ -29,7 +29,7 @@ find that note, do exactly what it asks, mark it done, and report.
    e.g. a research doc) to know exactly what it wants and where the change belongs.
 
 4. **Do exactly what the note asks — and only that note.** Don't sweep up other `@claude` notes
-   nearby (each is its own request). Follow the repo's `CLAUDE.md` conventions — e.g. for the blog:
+   nearby (each is its own request). Follow the repo's `AGENTS.md` conventions — e.g. for the blog:
    fill in research / numbers but don't rewrite prose or fix typos unless the note says so; one
    writer at a time on a file Robbie is actively editing. If the note is ambiguous, or acting on it
    would be irreversible or outward-facing, ask before proceeding.

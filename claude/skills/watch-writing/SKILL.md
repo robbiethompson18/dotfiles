@@ -57,7 +57,7 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 `W="$TMPDIR/watch-writing"` (`mkdir -p`). Doc modes: `G="node $HOME/repos/gvim/scripts/gdoc.ts"`,
 `F="$W/<docId>.<tabId>.md"`. `file` mode: `F` is the file, `P="$W/<file name>.prev"`.
 
-1. **Start.** `file`: read the repo's `CLAUDE.md` and the file, `cp "$F" "$P.0"` (never
+1. **Start.** `file`: read the repo's `AGENTS.md` and the file, `cp "$F" "$P.0"` (never
    overwritten). Doc modes: `$G pull "$F" "<docs url>"`. Then run a pass.
 2. **Wait** (Bash timeout 600000) until it changes and he pauses: `file`:
    `python3 -I ~/.claude/skills/watch-writing/wait.py "$F" "$P"`; doc modes: `$G wait "$F"`, then on
@@ -111,7 +111,7 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
   result files, never hardcode numbers. Use the repo's style, else `dataviz` + matplotlib. Look at
   each PNG before embedding `![desc](<folder>/<name>.png)` where the note was. No data: say so in a
   reply.
-- The repo's `CLAUDE.md` overrides these defaults on agent text, done markers, links and images.
+- The repo's `AGENTS.md` overrides these defaults on agent text, done markers, links and images.
 
 ### `~/repos/personal-website`
 

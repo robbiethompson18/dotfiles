@@ -51,5 +51,5 @@ This is the same trick gvim's file mirrors use for Google Docs (`editedFrom` in
 - Text he typed during a pass and then deleted before his stale save can come back. The watcher
   already avoids those paragraphs, except for `@c` notes.
 - Only `/watch-writing` restores edits. Other agents editing a file he has open still lose to his
-  autosave, now silently. The personal-website `CLAUDE.md` rule (check a few seconds later that the
+  autosave, now silently. The personal-website `AGENTS.md` rule (check a few seconds later that the
   answer is still there) covers them.

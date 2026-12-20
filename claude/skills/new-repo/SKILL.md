@@ -1,17 +1,17 @@
 ---
 name: new-repo
 description:
-  Create a new private GitHub repo under ~/repos/ pre-loaded with a template CLAUDE.md, AGENTS.md
-  symlink, .gitignore, direnv, and a scaffolded Python (uv/ruff/ty) or TypeScript (pnpm/biome)
+  Create a new private GitHub repo under ~/repos/ pre-loaded with a template AGENTS.md,
+  .gitignore, direnv, and a scaffolded Python (uv/ruff/ty) or TypeScript (pnpm/biome)
   toolchain that match Robbie's conventions. Use when the user runs /new-repo or asks to bootstrap
   a new project.
 ---
 
 # New Repo
 
-Creates a private GitHub repo under `~/repos/<name>/` with a template `CLAUDE.md`, an
-`AGENTS.md -> CLAUDE.md` symlink, `.gitignore`, direnv, Markdown-only Prettier config, and a
-scaffolded toolchain for Python, TypeScript, or both. The template `CLAUDE.md` imports
+Creates a private GitHub repo under `~/repos/<name>/` with a template `AGENTS.md`,
+`.gitignore`, direnv, Markdown-only Prettier config, and a
+scaffolded toolchain for Python, TypeScript, or both. The template `AGENTS.md` imports
 `~/.claude/personal-repo-rules.md`, so the personal-repo conventions (docs layout, `CODE_SMELL.md`,
 Ruff, `prd`) apply without copying them into each repo.
 
@@ -21,7 +21,7 @@ Ruff, `prd`) apply without copying them into each repo.
 
 - `<name>` — required. Becomes the GitHub repo slug AND the local directory name under `~/repos/`.
 - `<description>` — optional. One-sentence description for the GitHub repo metadata and the top of
-  `CLAUDE.md`. If omitted, ask the user before proceeding.
+  `AGENTS.md`. If omitted, ask the user before proceeding.
 - `--python` / `--ts` / `--both` — which toolchain to scaffold. If omitted, ask. New repos are
   basically always Python or TypeScript; anything else needs an explicit reason from Robbie.
 
@@ -49,14 +49,11 @@ Ruff, `prd`) apply without copying them into each repo.
    ```bash
    cd ~/repos && gh repo create <name> --private --clone --description "<description>"
    ```
-4. **Write the common files** in `~/repos/<name>/` from the templates below: `CLAUDE.md`,
+4. **Write the common files** in `~/repos/<name>/` from the templates below: `AGENTS.md`,
    `.gitignore`, `.prettierrc.json5`, `.envrc`. Substitute `<name>`, `<description>`, and delete the
    Stack bullets for the toolchain you didn't scaffold.
-5. **Create `AGENTS.md` symlink:**
-   ```bash
-   cd ~/repos/<name> && ln -s CLAUDE.md AGENTS.md
-   ```
-   Every nested `CLAUDE.md` added later gets the same symlink beside it.
+5. **No `CLAUDE.md`, no symlink.** `AGENTS.md` is a regular file; Claude Code and Codex both read
+   it directly.
 6. **Scaffold Python** (if `--python` or `--both`). Write `pyproject.toml` from the template, then:
    ```bash
    cd ~/repos/<name>
@@ -93,7 +90,7 @@ Ruff, `prd`) apply without copying them into each repo.
 10. **Report back:** print the local path (`~/repos/<name>`), the GitHub URL
     (`gh repo view <name> --json url -q .url`), and which toolchain was scaffolded.
 
-## Template: `CLAUDE.md`
+## Template: `AGENTS.md`
 
 ```markdown
 # <name>
@@ -101,9 +98,6 @@ Ruff, `prd`) apply without copying them into each repo.
 <description>
 
 @~/.claude/personal-repo-rules.md
-
-`AGENTS.md` at the repo root is a symlink to `CLAUDE.md` so Codex/other agents see the same
-instructions. Do not replace it with a separate file.
 
 ## Stack
 
@@ -120,25 +114,33 @@ instructions. Do not replace it with a separate file.
 
 Durable lessons about this repo go in git:
 
-- **One-line rules** → this file (`CLAUDE.md`), or `CLAUDE.local.md` for machine-specific
+- **One-line rules** → this file (`AGENTS.md`), or `AGENTS.local.md` for machine-specific
   (gitignored).
 - **Longer reference docs** (5–300 lines) → `docs/*.md`, with a one-line index entry below.
 - **Local-only docs** (not in git) → `docs/local/*.md`.
-- **How to use one directory's code** → that directory's `CLAUDE.md` plus an `AGENTS.md` symlink.
-  No `README.md` files anywhere: usage lives in `CLAUDE.md` files, results in `docs/`.
+- **How to use one directory's code** → that directory's `AGENTS.md`.
+  No `README.md` files anywhere: usage lives in `AGENTS.md` files, results in `docs/`.
 
 See `~/.claude/personal-repo-rules.md` (imported above) for the full convention.
 
 Current docs:
 <!-- As docs are added under docs/, list them here, one per line: -->
 <!-- - [Title — when to read](docs/foo.md) — short gloss -->
+
+## Local instructions
+
+Machine-local, uncommitted instructions go in `AGENTS.local.md` beside this file (gitignored).
+Claude Code loads it through the import on the last line. Codex and other agents don't expand
+imports: read that file yourself if it exists.
+
+@AGENTS.local.md
 ```
 
 ## Template: `.gitignore`
 
 ```
-# Local Claude config — machine/personal-specific, not shared
-CLAUDE.local.md
+# Local agent instructions — machine/personal-specific, not shared
+AGENTS.local.md
 docs/local/
 
 # direnv secrets / machine-specific
@@ -273,13 +275,13 @@ Don't trust `biome migrate --write` blindly: on 2.6.6 it rewrote `"recommended":
 
 - Don't run this against a non-empty existing directory — stop and tell the user.
 - Don't create the repo as public — Robbie's default for new repos is private.
-- Don't create `AGENTS.md` as a regular file — it should be a symlink to `CLAUDE.md` so Codex/other
-  agents see the same instructions.
+- Don't create a `CLAUDE.md` or `CLAUDE.local.md`, and don't symlink one name to the other. Either
+  file makes Claude Code stop loading `AGENTS.md`.
 - Don't use ESLint/Prettier for code, npm/yarn, pyright, mypy, or pip/poetry. The stack above is the
   stack.
 - Don't scaffold a test framework, CI, license, pre-commit/lefthook, or Dockerfile. Robbie adds
   what he actually needs.
 - Don't create a `README.md`, now or later. Agents are the readers: usage goes in the directory's
-  `CLAUDE.md` (with its `AGENTS.md` symlink), results in `docs/`.
+  `AGENTS.md`, results in `docs/`.
 - Don't skip the confirmation on `<description>` or the toolchain flag if they weren't supplied —
   both are annoying to change later.

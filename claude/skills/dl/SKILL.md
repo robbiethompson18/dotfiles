@@ -11,7 +11,7 @@ argument-hint: "[file or description]"
 Robbie wants a link to a file. A deeplink is the full absolute local path, not a URL and not a
 repo-relative path:
 
-`/Users/robbie/repos/dotfiles/claude/CLAUDE.md`
+`/Users/robbie/repos/dotfiles/claude/AGENTS.md`
 
 Which file:
 

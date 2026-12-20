@@ -91,11 +91,11 @@ for CLAUDE_DIR in "$HOME/.claude" "$HOME/.claude-rwrs" "$HOME/.claude-spar"; do
         jq '.skipDangerousModePermissionPrompt = true' "$CLAUDE_DIR/settings.json" > "$CLAUDE_DIR/settings.json.tmp" &&
             mv "$CLAUDE_DIR/settings.json.tmp" "$CLAUDE_DIR/settings.json"
     fi
-    create_symlink "$HOME/repos/dotfiles/claude/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
+    create_symlink "$HOME/repos/dotfiles/claude/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
     create_symlink "$HOME/repos/dotfiles/claude/personal-repo-rules.md" "$CLAUDE_DIR/personal-repo-rules.md" "$CLAUDE_DIR/personal-repo-rules.md"
     create_symlink "$HOME/repos/dotfiles/claude/skills" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/skills"
 
-    # The global CLAUDE.md sits at $CLAUDE_DIR/CLAUDE.md and its "## Docs" index links to
+    # The global instructions file sits at $CLAUDE_DIR/CLAUDE.md and its "## Docs" index links to
     # docs/*.md, which resolves relative to that file.
     if [ -d "$PRIVATE_DIR/.git" ]; then
         create_symlink "$PRIVATE_DIR/claude-notes" "$CLAUDE_DIR/docs" "$CLAUDE_DIR/docs (private)"
@@ -119,7 +119,7 @@ done
 # it is shared between the roots on one machine but not between machines.
 for CODEX_DIR in "$HOME/.codex" "$HOME/.codex-rwrs"; do
     mkdir -p "$CODEX_DIR"
-    create_symlink "$HOME/repos/dotfiles/claude/CLAUDE.md" "$CODEX_DIR/AGENTS.md" "$CODEX_DIR/AGENTS.md"
+    create_symlink "$HOME/repos/dotfiles/claude/AGENTS.md" "$CODEX_DIR/AGENTS.md" "$CODEX_DIR/AGENTS.md"
     touch "$HOME/repos/dotfiles/codex/config.toml"
     create_symlink "$HOME/repos/dotfiles/codex/config.toml" "$CODEX_DIR/config.toml" "$CODEX_DIR/config.toml"
 done

@@ -2,11 +2,11 @@
 
 > This file is Robbie's **global** Claude Code config, synced across all his machines via his
 > dotfiles repo. Loaded in every project, every session, including work repos. Rules here apply
-> everywhere unless overridden by a project-level `CLAUDE.md` or `CLAUDE.local.md`.
+> everywhere unless overridden by a project-level `AGENTS.md` or `AGENTS.local.md`.
 >
 > Conventions that only apply in Robbie's personal repos (docs layout, `CODE_SMELL.md`, Ruff,
 > `prd`, etc.) live in `~/.claude/personal-repo-rules.md`, which each personal repo imports from its
-> own `CLAUDE.md`. Don't put personal-repo conventions here.
+> own `AGENTS.md`. Don't put personal-repo conventions here.
 
 Your user's name is Robbie. He's an experienced SWE and former quant. He is very curious. Take
 chances to explain how stuff works. Talk like we're both autistic, don't use too much fluff.

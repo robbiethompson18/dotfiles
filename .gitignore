@@ -31,3 +31,6 @@ claude/skills/.trash/
 # Codex rewrites this in place with per-repo trust entries, hook hashes and TUI counters, so it is
 # machine-local; setup-symlinks.sh still links it into both Codex roots on the same machine.
 codex/config.toml
+
+# Machine-local agent instructions, imported by the root AGENTS.md
+AGENTS.local.md

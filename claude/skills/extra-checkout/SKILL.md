@@ -35,14 +35,14 @@ new checkouts (default 1). Numbering continues from the highest existing suffix 
    git -C ~/repos/<repo> status --porcelain --ignored | grep '^!!'
    ```
    Typical candidates: `.envrc` (if gitignored — in some repos it's tracked), `.envrc.local`,
-   `CLAUDE.local.md`, `.claude/settings.local.json`, `docs/local/` (or legacy `.claude/notes/local/`). Skip build outputs,
+   `AGENTS.local.md`, `.claude/settings.local.json`, `docs/local/` (or legacy `.claude/notes/local/`). Skip build outputs,
    `node_modules/`, caches, and local app state (`data/`, `tmp/`) — those regenerate or shouldn't be
    shared.
    **If sibling clones already exist, the newest one is the template, not the main checkout.** Diff
    its local files against main's: anything that is a real file there instead of a symlink (e.g.
    `.envrc.local`, `apps/*/.env.local`, `docker-compose.override.yml`) is a per-checkout divergent
    copy. Generate the new checkout's version from it, bumping every checkout-specific value (ports,
-   DB port, container/compose name) per the repo's scheme in `CLAUDE.local.md` or the `caddy`
+   DB port, container/compose name) per the repo's scheme in `AGENTS.local.md` or the `caddy`
    registry. Don't fall back to a symlink: that silently puts the new clone on main's ports and DB.
 4. **Symlink each remaining candidate**, preferring relative links:
    ```bash

@@ -1,7 +1,7 @@
 # Personal-repo conventions
 
 > Rules that apply in repos Robbie owns, not in work repos. Pulled into each personal repo's
-> `CLAUDE.md` via `@~/.claude/personal-repo-rules.md`. Global rules that apply everywhere live in
+> `AGENTS.md` via `@~/.claude/personal-repo-rules.md`. Global rules that apply everywhere live in
 > `~/.claude/CLAUDE.md`.
 
 ## Memory and docs
@@ -9,18 +9,17 @@
 Durable context lives in git, not in Claude Code's machine-local memory system. Storage locations,
 by content type:
 
-- **One-line behavioral rules** (dos/don'ts, conventions) → the current repo's `CLAUDE.md`, or
-  `CLAUDE.local.md` for machine-specific/personal rules (gitignored).
+- **One-line behavioral rules** (dos/don'ts, conventions) → the current repo's `AGENTS.md`, or
+  `AGENTS.local.md` for machine-specific/personal rules (gitignored).
 - **Longer reference docs** (5–300 lines: incident writeups, architecture, gotchas, repros) →
   `docs/*.md` in the current repo. Flat by default; add a topic subfolder (`docs/runbooks/`,
   `docs/investigations/`) only once several docs of one kind pile up. Local-only docs go in
   `docs/local/` (gitignored).
 - **How to use one directory's code** (commands, formats, conventions, nothing dated) → that
-  directory's `CLAUDE.md`, with an `AGENTS.md -> CLAUDE.md` symlink beside it. Claude Code loads a
-  nested `CLAUDE.md` whenever an agent reads or edits a file in that directory, so keep it to usage
-  and keep it short.
+  directory's `AGENTS.md`. Claude Code loads a nested `AGENTS.md` whenever an agent reads a file in
+  that directory, so keep it to usage and keep it short.
 - **No `README.md` files.** Agents are the readers, not GitHub visitors. Usage goes in the nearest
-  `CLAUDE.md`, results and write-ups go in `docs/`. A results table beside the code rots unseen,
+  `AGENTS.md`, results and write-ups go in `docs/`. A results table beside the code rots unseen,
   because whoever makes the next run never looks there. Env fixtures that ship a README to a model
   are not docs and keep their name.
 - **Cross-project rules** → `~/.claude/CLAUDE.md` (global) or this file (personal repos only). Only
@@ -30,14 +29,23 @@ Agent-written docs go in `docs/` alongside human docs. Make sure `docs/` isn't a
 (Mintlify `docs.json`, `mkdocs.yml`).
 
 Every agent-relevant doc must be indexed by a one-line reference under a `## Docs` section in the
-nearest `CLAUDE.md`, so future sessions know the file exists:
+nearest `AGENTS.md`, so future sessions know the file exists:
 
 ```
 - [Title — when to read this](docs/thing.md) — short gloss of contents
 ```
 
 Behavioral rules (one-liners) do **not** go into docs — docs are lazy-loaded, but behavioral rules
-need to always apply, so they go directly in `CLAUDE.md`.
+need to always apply, so they go directly in `AGENTS.md`.
+
+Instruction files are named `AGENTS.md`, never `CLAUDE.md`, and there are no symlinks between the
+two names. Claude Code reads `AGENTS.md` natively, and Codex reads nothing else. A `CLAUDE.md` or
+`CLAUDE.local.md` anywhere at or above the working directory makes Claude Code stop loading every
+`AGENTS.md` unless the both-files setting is on, so don't create one. Claude Code never reads
+`AGENTS.local.md` on its own: each repo's root `AGENTS.md` ends with an `@AGENTS.local.md` import
+line, and a nested `AGENTS.md` needs its own import line before a local file beside it loads. The
+one exception to the naming is the global file, which Claude Code only finds as
+`~/.claude/CLAUDE.md`.
 
 Agents underuse `CODE_SMELL.md`; when you notice or leave debt, add a dated note to the current
 repo's top-level `CODE_SMELL.md` instead of relying on memory.
