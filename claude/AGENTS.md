@@ -65,7 +65,8 @@ When Robbie asks for a link to a file, give the full path so that the link in hi
 
 `Users/robbie/Desktop/example.md`
 
-"Deeplink" means the same thing: the full local path to the file, not a URL.
+"Deeplink" means the same thing: the full local path to the file, not a URL. Also pass it to the
+`link` tool so it shows above his prompt (see Workflow state).
 
 ## Citations
 
@@ -167,10 +168,12 @@ drops your state, but the rows stay up under whatever state you set next, so you
 other work. Each call replaces the
 last set: re-run it with the ones still open when one merges, or `cc-state reviewed` when none are.
 
-The last three absolute file paths (or local dev-server URLs) you wrote in your replies show above
-the prompt as clickable `Links:` rows, picked out of your prose automatically. So hand over a file
-by writing its full absolute path in your reply, and never put a link in `cc-state ask`: that one is
-for questions.
+Above the prompt sit up to three clickable `Links:` rows, which only the `link` tool
+(`mcp__pane-status__link`) fills. Call it whenever you create or write a file Robbie may want to
+open, name a file he should look at, or start a local dev server: one call per hand-over, with
+absolute paths (`:line` allowed) or http(s) URLs. A new link goes on top and the oldest past three
+falls off; there is no remove. Nothing reads paths from your prose, so still write the full path in
+your reply as well. Never put a link in `cc-state ask`: that one is for questions.
 
 `cc-state clear` drops your state, the questions and the review rows, not Robbie's mode. Only the
 main session sets this, never a subagent. Never rename the session: Robbie names sessions himself.

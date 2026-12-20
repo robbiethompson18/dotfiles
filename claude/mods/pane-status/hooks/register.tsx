@@ -1,4 +1,4 @@
-import type { Register, SessionMessage } from 'claude-code'
+import type { EngineInterface, Register, SessionMessage } from 'claude-code'
 
 const CC_STATE = 'repos/dotfiles/bin/cc-state'
 const POLL_MS = 1_000
@@ -27,12 +27,18 @@ const GITHUB_URL = /https:\/\/github\.com\/[^\s/]+\/[^\s/]+\/(?:pull|issues)\/(\
 const SUBAGENT_COLOR = '#6c6c6c'
 const MAX_SUBAGENT_ROWS = 5
 const MAX_LINKS = 3
-// How many of the newest messages a refresh scans. Links found earlier are kept, so this only has to cover one refresh gap.
-const LINK_SCAN_MESSAGES = 100
-// Mid-turn the links refresh at most this often; the end of a main-thread turn refreshes at once.
-const LINK_REFRESH_GAP_MS = 15_000
-// A local dev-server URL, or an absolute file path. The lookbehind keeps the path half from matching inside a URL or a relative path.
-const LINK = /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|[\w.-]+\.localhost)(?::\d+)?[^\s`'"()<>[\]]*|(?<![\w/.~-])(?:file:\/\/)?\/(?:Users|tmp|private)\/[^\s`'"()<>[\]]+/g
+// The model adds links by calling this tool; nothing scans its prose. Its full name is mcp__<plugin>__<name>.
+const LINK_TOOL = 'mcp__pane-status__link'
+// The engine's typed tool names only include this tool once it has loaded, so the tool.run matcher uses a RegExp.
+const LINK_TOOL_PATTERN = /^mcp__pane-status__link$/
+const LINK_TOOL_DESCRIPTION = [
+  'Show files or URLs to Robbie as clickable rows above his prompt bar. Only the 3 newest links show;',
+  'older ones fall off, and there is no way to remove one.',
+  'Call it whenever you create or write a file he may want to open (a report, notes, a plot, a script),',
+  'when you name a file he should look at, and when you start a local dev server.',
+  'Each entry is an absolute file path (optionally with a :line suffix) or an http(s) URL.',
+  'Pass the most important one first.',
+].join(' ')
 
 // Greedy word wrap, so each banner row can be padded to the full width and the background stays solid.
 function wrapRows(text: string, width: number): string[] {
@@ -66,13 +72,35 @@ function formatTokens(count: number): string {
   return count < 1_000_000 ? `${(count / 1_000).toFixed(1)}k` : `${(count / 1_000_000).toFixed(1)}M`
 }
 
-// The dev-server URLs and absolute file paths the model wrote to Robbie, newest first. Taken verbatim from its prose, so they are always exact.
-function extractLinks(messages: readonly SessionMessage[]): string[] {
+// The link tool's `paths` argument, cleaned, or the reason it is refused.
+function parseLinks(paths: unknown): string[] | { deny: string } {
+  if (!Array.isArray(paths) || paths.length === 0 || !paths.every(p => typeof p === 'string')) {
+    return { deny: '`paths` must be a non-empty array of strings.' }
+  }
+  const links = paths.map(p => p.trim().replace(/^file:\/\//, ''))
+  const bad = links.filter(link => !link.startsWith('/') && !/^https?:\/\//.test(link))
+  return bad.length === 0 ? links : { deny: `Not an absolute path or http(s) URL: ${bad.join(', ')}` }
+}
+
+// New links go on top; one already shown moves up instead of showing twice.
+function pushLinks(shown: readonly string[], added: readonly string[]): string[] {
+  return [...new Set([...added, ...shown])].slice(0, MAX_LINKS)
+}
+
+// The links as the transcript's successful link calls left them, for a resumed or reloaded session.
+function linksFromTranscript(messages: readonly SessionMessage[]): string[] {
   return messages
-    .filter(m => m.role === 'assistant')
-    .flatMap(m => m.text.match(LINK) ?? [])
-    .map(link => link.replace(/^file:\/\//, '').replace(/[.,;:!?*]+$/, ''))
-    .reverse()
+    .flatMap(m => m.toolUses)
+    .filter(use => use.tool === LINK_TOOL && use.isError !== true)
+    .reduce<string[]>((shown, use) => {
+      const added = parseLinks(use.input.paths)
+      return Array.isArray(added) ? pushLinks(shown, added) : shown
+    }, [])
+}
+
+async function linksFromSession($: EngineInterface): Promise<string[]> {
+  const messages = await $.session.messages()
+  return 'deny' in messages ? [] : linksFromTranscript(messages)
 }
 
 // What a click on a link opens: the URL itself, or the file without its `:line` suffix.
@@ -89,12 +117,6 @@ export const register: Register = on => {
   // False outside iTerm2, where nothing polls and no gray rows are drawn.
   let drawsSubagentRows = false
   let links: string[] = []
-  // The session the links came from; /clear starts a new one, whose links start empty.
-  let linksSessionId: string | undefined
-  // Starts true so a resumed session shows its links before its first turn.
-  let linksAreStale = true
-  let hasTurnEnded = true
-  let linksReadAt = 0
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -105,31 +127,30 @@ export const register: Register = on => {
       immediate: true,
     })
 
-    // Not tied to cc-state's files, so this runs outside iTerm2 too.
-    $.clock.every(POLL_MS, async () => {
-      if (!linksAreStale) {
-        return
-      }
-      const now = await $.clock.now()
-      if (!hasTurnEnded && now - linksReadAt < LINK_REFRESH_GAP_MS) {
-        return
-      }
-      linksAreStale = false
-      hasTurnEnded = false
-      linksReadAt = now
-      const sessionId = await $.session.id()
-      const messages = await $.session.messages({ last: LINK_SCAN_MESSAGES })
-      if ('deny' in messages) {
-        return
-      }
-      const kept = sessionId === linksSessionId ? links : []
-      linksSessionId = sessionId
-      const wantedLinks = [...new Set([...extractLinks(messages), ...kept])].slice(0, MAX_LINKS)
-      if (wantedLinks.join('\n') !== links.join('\n')) {
-        links = wantedLinks
-        $.ui.invalidate('ui.render')
-      }
+    // Not tied to cc-state's files, so this works outside iTerm2 too.
+    await $.tool.register({
+      name: 'link',
+      description: LINK_TOOL_DESCRIPTION,
+      inputSchema: {
+        type: 'object',
+        properties: {
+          paths: {
+            type: 'array',
+            items: { type: 'string' },
+            minItems: 1,
+            description: 'Absolute file paths or http(s) URLs, most important first.',
+          },
+        },
+        required: ['paths'],
+      },
+      // In the prompt, not behind ToolSearch: it is meant to be called often.
+      isDeferred: false,
+      isConcurrencySafe: true,
+      title: 'Link',
     })
+    // A reload of this module starts with empty variables, so pick the links back up from the transcript.
+    links = await linksFromSession($)
+    $.ui.invalidate('ui.render')
 
     const pane = (await $.env.get('ITERM_SESSION_ID'))?.split(':')[1]
     if (pane === undefined) {
@@ -188,19 +209,25 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // Subagents write to their own transcripts, so only the main thread's activity can add a link.
-  on('tool.call', ($, e, next) => {
-    if (e.agentId === undefined) {
-      linksAreStale = true
+  // A subagent's call shows too: the rows are Robbie's, whoever found the file.
+  on('tool.run', { tool: LINK_TOOL_PATTERN }, ($, e) => {
+    const added = parseLinks((e as Record<string, unknown>).paths)
+    if (!Array.isArray(added)) {
+      return added
     }
-
-    return next(e)
+    links = pushLinks(links, added)
+    $.ui.invalidate('ui.render')
+    return { result: `Showing: ${links.join(', ')}` }
   })
 
-  on('turn.complete', ($, e, next) => {
-    if (e.agentId === undefined) {
-      linksAreStale = true
-      hasTurnEnded = true
+  // /clear starts an empty transcript, /resume an old one: the links follow it.
+  on('classic.SessionStart', async ($, e, next) => {
+    if (e.source === 'clear') {
+      links = []
+      $.ui.invalidate('ui.render')
+    } else if (e.source === 'resume') {
+      links = await linksFromSession($)
+      $.ui.invalidate('ui.render')
     }
 
     return next(e)

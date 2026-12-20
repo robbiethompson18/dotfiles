@@ -19,5 +19,6 @@ Which file:
 - If not, use the file this conversation is about: the one you just wrote, edited, or mentioned.
 - If several fit, list each path on its own line.
 
-Append `:<line>` when a specific spot matters (`/Users/robbie/repos/x/foo.py:42`). Reply with the
+Append `:<line>` when a specific spot matters (`/Users/robbie/repos/x/foo.py:42`). Pass the path(s) to
+the `link` tool (`mcp__pane-status__link`) so they show above his prompt, then reply with the
 path(s) in backticks and nothing else unless something was ambiguous.
