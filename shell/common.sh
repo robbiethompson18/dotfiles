@@ -54,8 +54,8 @@ ccr() {
 # both. `codex` here still expands to the alias above.
 alias cop="codex"        # personal-account codex (~/.codex)
 alias copf="codex fork"
-alias cor="CODEX_HOME=\$HOME/.codex-rwrs codex"   # Redwood ChatGPT seat (rdwrs.com SSO)
-alias corf="CODEX_HOME=\$HOME/.codex-rwrs codex fork"
+alias cor="CODEX_HOME=\$HOME/.codex-rwrs codex --enable apps"   # Redwood ChatGPT seat (rdwrs.com SSO)
+alias corf="cor fork"
 
 # tmux
 alias ta="tmux attach -t"
