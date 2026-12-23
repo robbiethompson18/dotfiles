@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Message or ring Robbie's phone from the number he saved as the contact "Klaus".
+
+  klaus text MESSAGE     send him a Signal message
+  klaus replies          print the Signal messages he has sent back since the last time this ran
+  klaus call [MESSAGE]   ring his phone; if he or his voicemail picks up, MESSAGE is read aloud
+
+Calls go through Twilio. Messages go through signal-cli, whose Signal account is registered on the
+same number and lives only on this machine. All of it only ever goes to Robbie's own number. The
+Twilio credentials and both phone numbers are in the Agents-Personal vault (see
+~/.claude/docs/api-keys.md), because this repo is public.
+"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from xml.sax.saxutils import escape
+
+SECRETS = ("TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET",
+           "TWILIO_FROM_NUMBER", "ROBBIE_PHONE_NUMBER")
+DEFAULT_CALL_MESSAGE = "This is Klaus. Check your texts."
+REPLY_WAIT_SECONDS = 5
+
+
+def signal(*arguments):
+    """Run signal-cli as Klaus's account and return what it printed."""
+    command = ["signal-cli", "-o", "json", "-a", os.environ["TWILIO_FROM_NUMBER"], *arguments]
+    finished = subprocess.run(command, capture_output=True, text=True)
+    if finished.returncode != 0:
+        sys.exit(f"klaus: signal-cli failed: {finished.stderr.strip()}")
+    return finished.stdout
+
+
+def text(message):
+    signal("send", "-m", message, os.environ["ROBBIE_PHONE_NUMBER"])
+    print("text sent")
+
+
+def replies():
+    # Receiving takes the messages off Signal's server, so each reply is printed exactly once.
+    for line in signal("receive", "--timeout", str(REPLY_WAIT_SECONDS)).splitlines():
+        envelope = json.loads(line)["envelope"]
+        message = (envelope.get("dataMessage") or {}).get("message")
+        if message and envelope.get("sourceNumber") == os.environ["ROBBIE_PHONE_NUMBER"]:
+            print(message)
+
+
+def call(message):
+    account = os.environ["TWILIO_ACCOUNT_SID"]
+    fields = {"To": os.environ["ROBBIE_PHONE_NUMBER"], "From": os.environ["TWILIO_FROM_NUMBER"],
+              "Twiml": f"<Response><Say>{escape(message)}</Say></Response>"}
+    request = urllib.request.Request(
+        f"https://api.twilio.com/2010-04-01/Accounts/{account}/Calls.json",
+        data=urllib.parse.urlencode(fields).encode())
+    login = f"{os.environ['TWILIO_API_KEY_SID']}:{os.environ['TWILIO_API_KEY_SECRET']}"
+    request.add_header("Authorization", "Basic " + base64.b64encode(login.encode()).decode())
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            started = json.load(response)
+    except urllib.error.HTTPError as e:
+        try:
+            error = json.load(e)
+        except ValueError:
+            error = {}
+        sys.exit(f"klaus: Twilio said {e.code}: {error.get('message')} (Twilio error {error.get('code')})")
+    print(f"call {started['status']} ({started['sid']})")
+
+
+def main():
+    match sys.argv[1:]:
+        case ["text", message]:
+            action = lambda: text(message)
+        case ["replies"]:
+            action = replies
+        case ["call"]:
+            action = lambda: call(DEFAULT_CALL_MESSAGE)
+        case ["call", message]:
+            action = lambda: call(message)
+        case _:
+            sys.exit(__doc__.strip())
+    if any(name not in os.environ for name in SECRETS):
+        # Run again under agent-secret, which puts the secrets in the environment or exits.
+        os.execvp("agent-secret", ["agent-secret", "run", *SECRETS, "--", *sys.argv])
+    action()
+
+
+main()
