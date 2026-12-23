@@ -110,6 +110,8 @@ function hrefFor(link: string): string {
 
 export const register: Register = on => {
   let banner: string | undefined
+  // What the model needs from Robbie, one entry per `cc-state blocked` argument.
+  let blockedReasons: string[] = []
   let mode: string | undefined
   let questions: string[] = []
   let reviews: string[] = []
@@ -158,6 +160,7 @@ export const register: Register = on => {
     }
     const labelFile = `${await $.env.get('HOME')}/.cache/cc-state/${pane}.label`
     const questionFile = labelFile.replace(/\.label$/, '.question')
+    const whyFile = labelFile.replace(/\.label$/, '.why')
     const modeFile = labelFile.replace(/\.label$/, '.mode')
     const reviewFile = labelFile.replace(/\.label$/, '.review')
     drawsSubagentRows = true
@@ -166,6 +169,14 @@ export const register: Register = on => {
       const wantedBanner = label in BANNERS ? label : undefined
       if (banner !== wantedBanner) {
         banner = wantedBanner
+        $.ui.invalidate('ui.render')
+      }
+      const wantedReasons = (await $.fs.read(whyFile).catch(() => ''))
+        .split('\n')
+        .map(r => r.trim())
+        .filter(r => r !== '')
+      if (wantedReasons.join('\n') !== blockedReasons.join('\n')) {
+        blockedReasons = wantedReasons
         $.ui.invalidate('ui.render')
       }
       const modeLabel = (await $.fs.read(modeFile).catch(() => '')).trim()
@@ -272,6 +283,11 @@ export const register: Register = on => {
         }),
       )
     })
+    // cc-state writes .why just before the label, so only `blocked` may show it, not the state it replaces.
+    const [firstReason, ...moreReasons] = banner === 'blocked' ? blockedReasons : []
+    const stateRows = state === undefined
+      ? []
+      : [firstReason === undefined ? state.text : `${state.text}: ${firstReason}`, ...moreReasons].flatMap(line => wrapRows(line, width - 1))
     const shownSubagents = subagents.length <= MAX_SUBAGENT_ROWS
       ? subagents
       : [...subagents.slice(0, MAX_SUBAGENT_ROWS - 1), { name: `+${subagents.length - MAX_SUBAGENT_ROWS + 1} more`, stats: '' }]
@@ -311,11 +327,11 @@ export const register: Register = on => {
             {` ${modeBanner.text}`.padEnd(width)}
           </Text>
         )}
-        {state !== undefined && (
-          <Text key="banner" bold color="inverseText" backgroundColor={state.backgroundColor} wrap="truncate-end">
-            {` ${state.text}`.padEnd(width)}
+        {stateRows.map((row, i) => (
+          <Text key={`banner-${i}`} bold color="inverseText" backgroundColor={state?.backgroundColor} wrap="truncate-end">
+            {row}
           </Text>
-        )}
+        ))}
       </Box>
     )
   })

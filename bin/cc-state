@@ -4,8 +4,8 @@
 #   cc-state coding|experiment|review-bots|intermediate-results|results|questions|quiz
 #                                            set the state (the model's)
 #   cc-state blocked "<what you need from Robbie>"
-#                                            set the notifying state; the words become the body of the
-#                                            Mac notification (hammerspoon/cc-notify.lua)
+#                                            set the notifying state; the words show in the banner and are
+#                                            the body of the Mac notification (hammerspoon/cc-notify.lua)
 #   cc-state review-robbie "<PR url> +<added>/-<deleted> <what it does>" ["..."...]
 #                                            show changes waiting on Robbie's review, one row each, and
 #                                            drop the state; the rows outlive later states

@@ -139,10 +139,11 @@ or a wakeup changes what you're doing (e.g. from `results` back to `coding`), se
 - `cc-state blocked "<what you need>"`: you can't continue without Robbie, e.g. a login, a
   decision, a missing permission (`BLOCKED`)
 
-`blocked` also pops a Mac notification titled with the session name and state, and the quoted
-words are its whole body. So write them to stand alone: the actual thing you need, not "see
-above". Several quoted args become several lines. Robbie can reply from the notification; the
-reply arrives as his next prompt. `cc-state ask` notifies the same way.
+`blocked` shows the quoted words in the banner (`BLOCKED: <what you need>`, wrapped to fit) and pops
+a Mac notification titled with the session name and state, with those words as its body. So write
+them to stand alone: the actual thing you need, not "see above". Several quoted args become several
+lines. Robbie can reply from the notification; the reply arrives as his next prompt. `cc-state ask`
+notifies the same way.
 
 Robbie's mode is a separate row stacked above your state: `INSTA` (white), `DISCOVERING` (pale
 blue) or `IMPLEMENTING` (green). Only his `/insta`, `/discover` and `/go` skills set it, via
