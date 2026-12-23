@@ -18,6 +18,9 @@ he has sent back since it last ran. On one Mac each reply is printed once and th
 session there, so act on what it prints. Each Mac gets its own copy of every reply, so one may be
 the answer to a session on the other Mac.
 
+A line starting `[note-to-self from an agent on the other Mac]` was sent from Klaus's account by an
+agent on the other Mac, for example to pass you an AgentTunnel link. Robbie didn't write it.
+
 This only works on his two Macs (`Roberts-MacBook-Pro`, `Robbies-MacBook-Air-2022`), which are
 linked to Klaus's Signal account. Run `signal-cli listAccounts` if unsure: no account means you
 can't text from here. Say so, and offer the `call` skill instead.

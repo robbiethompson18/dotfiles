@@ -2,7 +2,8 @@
 """Message or ring Robbie's phone from the number he saved as the contact "Klaus".
 
   klaus text MESSAGE     send him a Signal message
-  klaus replies          print the Signal messages he has sent back since the last time this ran
+  klaus replies          print the Signal messages he has sent back since the last time this ran,
+                         and any note-to-self an agent on his other Mac left in Klaus's account
   klaus call [MESSAGE]   ring his phone; if he or his voicemail picks up, MESSAGE is read aloud
 
 Calls go through Twilio. Messages go through signal-cli, whose Signal account is registered on the
@@ -44,9 +45,18 @@ def replies():
     # Receiving takes the messages off Signal's server, so each reply is printed exactly once.
     for line in signal("receive", "--timeout", str(REPLY_WAIT_SECONDS)).splitlines():
         envelope = json.loads(line)["envelope"]
-        message = (envelope.get("dataMessage") or {}).get("message")
-        if message and envelope.get("sourceNumber") == os.environ["ROBBIE_PHONE_NUMBER"]:
-            print(message)
+        received = envelope.get("dataMessage")
+        if received and envelope.get("sourceNumber") == os.environ["ROBBIE_PHONE_NUMBER"]:
+            if received.get("message"):
+                print(received["message"])
+            else:
+                print("klaus: skipped a message from Robbie with no text (a photo, reaction, ...)",
+                      file=sys.stderr)
+        # What the other Mac sends as Klaus is synced here. Its texts to Robbie are too, so only
+        # print notes to self, labelled because an agent wrote them and not Robbie.
+        sent = (envelope.get("syncMessage") or {}).get("sentMessage") or {}
+        if sent.get("message") and sent.get("destinationNumber") == os.environ["TWILIO_FROM_NUMBER"]:
+            print(f"[note-to-self from an agent on the other Mac] {sent['message']}")
 
 
 def call(message):
