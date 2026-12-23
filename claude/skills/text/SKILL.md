@@ -21,11 +21,10 @@ This only works on his MacBook Pro (`Roberts-MacBook-Pro`), which holds Klaus's 
 `signal-cli listAccounts` if unsure: no account means you can't text from here. Say so, and offer
 the `call` skill instead.
 
-When to send:
-
-- He gave the words: send them now.
-- He gave a condition ("when the run finishes"): send when it becomes true.
-- He gave neither: send when the current work finishes or you are blocked on him.
+Only send on a clear condition from Robbie: "now", "when the run finishes", "if CI fails". Send
+when it becomes true. If he gave none, don't guess one. Ask him when to send, and put the question
+in his banner: `cc-state ask "<question>"` if you have other work to carry on with,
+`cc-state blocked "<question>"` if you don't.
 
 Every session texts as Klaus, so start the message with which session or repo you are. Write it to
 stand alone: the result or the exact thing you need, short enough to read on a lock screen. If you

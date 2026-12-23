@@ -15,11 +15,10 @@ klaus call "<one short sentence>"
 His phone rings from the contact he saved as "Klaus". If he or his voicemail picks up, the sentence
 is read aloud. It works on any machine where `agent-secret` works, and only ever dials his number.
 
-When to ring:
-
-- He gave a condition ("when the run finishes", "if CI fails"): ring when it becomes true.
-- He gave none: ring when the current work finishes or you are blocked on him.
-- He said now: ring now.
+Only ring on a clear condition from Robbie: "now", "when the run finishes", "if CI fails". Ring
+when it becomes true. If he gave none, don't guess one. Ask him when to ring, and put the question
+in his banner: `cc-state ask "<question>"` if you have other work to carry on with,
+`cc-state blocked "<question>"` if you don't.
 
 The ring is only there to get his attention, so put what he needs to know somewhere he can read it:
 
