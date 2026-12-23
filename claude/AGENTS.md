@@ -179,6 +179,12 @@ your reply as well. Never put a link in `cc-state ask`: that one is for question
 `cc-state clear` drops your state, the questions and the review rows, not Robbie's mode. Only the
 main session sets this, never a subagent. Never rename the session: Robbie names sessions himself.
 
+## Reaching Robbie's phone
+
+You can ring Robbie's phone from any machine where `agent-secret` works: `klaus call` (the `call`
+skill). You can also message him on Signal and read his replies, but only on his MacBook Pro
+(`Roberts-MacBook-Pro`), which holds the Signal keys: `klaus text` (the `text` skill).
+
 ## Speed
 
 When you kick off a long task (eg model training run, data generation) return control to Robbie
