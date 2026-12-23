@@ -181,9 +181,10 @@ main session sets this, never a subagent. Never rename the session: Robbie names
 
 ## Reaching Robbie's phone
 
-You can ring Robbie's phone from any machine where `agent-secret` works: `klaus call` (the `call`
-skill). You can also message him on Signal and read his replies, but only on his MacBook Pro
-(`Roberts-MacBook-Pro`), which holds the Signal keys: `klaus text` (the `text` skill).
+You can ring Robbie's phone from any machine where `agent-secret` works:
+`~/repos/dotfiles/bin/klaus call` (the `call` skill). You can also message him on Signal and read
+his replies, but only on his two Macs (`Roberts-MacBook-Pro`, `Robbies-MacBook-Air-2022`), which
+are linked to the Signal account: `~/repos/dotfiles/bin/klaus text` (the `text` skill).
 
 ## Speed
 

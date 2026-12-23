@@ -9,17 +9,18 @@ argument-hint: "[what to say, or when]"
 # Text Robbie
 
 ```bash
-klaus text "<message>"
-klaus replies
+~/repos/dotfiles/bin/klaus text "<message>"
+~/repos/dotfiles/bin/klaus replies
 ```
 
 `klaus text` sends a Signal message from the contact he saved as "Klaus". `klaus replies` prints what
-he has sent back since it last ran. Each reply is printed once and then gone, for every session, so
-act on what it prints.
+he has sent back since it last ran. On one Mac each reply is printed once and then gone, for every
+session there, so act on what it prints. Each Mac gets its own copy of every reply, so one may be
+the answer to a session on the other Mac.
 
-This only works on his MacBook Pro (`Roberts-MacBook-Pro`), which holds Klaus's Signal keys. Run
-`signal-cli listAccounts` if unsure: no account means you can't text from here. Say so, and offer
-the `call` skill instead.
+This only works on his two Macs (`Roberts-MacBook-Pro`, `Robbies-MacBook-Air-2022`), which are
+linked to Klaus's Signal account. Run `signal-cli listAccounts` if unsure: no account means you
+can't text from here. Say so, and offer the `call` skill instead.
 
 Only send on a clear condition from Robbie: "now", "when the run finishes", "if CI fails". Send
 when it becomes true. If he gave none, don't guess one. Ask him when to send, and put the question

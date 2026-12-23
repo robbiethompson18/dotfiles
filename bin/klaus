@@ -6,8 +6,8 @@
   klaus call [MESSAGE]   ring his phone; if he or his voicemail picks up, MESSAGE is read aloud
 
 Calls go through Twilio. Messages go through signal-cli, whose Signal account is registered on the
-same number and lives only on this machine. All of it only ever goes to Robbie's own number. The
-Twilio credentials and both phone numbers are in the Agents-Personal vault (see
+same number and only works on the Macs linked to it. All of it only ever goes to Robbie's own
+number. The Twilio credentials and both phone numbers are in the Agents-Personal vault (see
 ~/.claude/docs/api-keys.md), because this repo is public.
 """
 import base64
