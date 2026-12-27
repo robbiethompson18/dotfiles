@@ -298,6 +298,9 @@ Keep it that way: identifiers go in the note, never in this index line.
 - [Charitable giving — read when Robbie asks about donations, his giving pledge, donating stock or charity tax receipts](docs/charitable-giving.md)
   — how he counts the yearly target, what he gave each year and its status, how to donate stock,
   what the tax return needs
+- [Audio voice — read before generating any speech or audio for Robbie, in any project](docs/audio-voice.md)
+  — always Kokoro's George (`bm_george`) unless he names another voice; the command that makes it,
+  his ranking of the voices, how long it takes
 - [Cloud dev box (retired) — read before starting robbie-box or proposing work on it](docs/robbie-box.md)
   — stopped since 2026-11-02 and Robbie said on 2026-11-18 not to use it anymore; the disk still
   bills; old specs, SSH routes and resize steps kept for reference
