@@ -14,11 +14,11 @@ argument-hint: "[what to say, or when]"
 ```
 
 `klaus text` sends a Signal message from the contact he saved as "Klaus". `klaus replies` prints what
-he has sent back since it last ran. On one Mac each reply is printed once and then gone, for every
-session there, so act on what it prints. Each Mac gets its own copy of every reply, so one may be
-the answer to a session on the other Mac.
+he has sent back in the last 24 hours, with the time of each. Every session on both Macs sees the same
+replies, so one may be the answer to another session, or one you already acted on: check the time and
+what it's about.
 
-A line starting `[note-to-self from an agent on the other Mac]` was sent from Klaus's account by an
+A line marked `[note-to-self from an agent on the other Mac]` was sent from Klaus's account by an
 agent on the other Mac, for example to pass you an AgentTunnel link. Robbie didn't write it.
 
 This only works on his two Macs (`Roberts-MacBook-Pro`, `Robbies-MacBook-Air-2022`), which are

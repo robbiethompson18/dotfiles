@@ -309,6 +309,9 @@ Keep it that way: identifiers go in the note, never in this index line.
 - [Redwood devbox — read before running work on, connecting to, stopping or resizing Robbie's Redwood dev box](docs/redwood-devbox.md)
   — created 2026-11-24 with Redwood's `rw` CLI; specs, the SSH alias, cost, stop/start, where the
   local state lives
+- [Tasks Claude is managing — read when Robbie asks you to keep track of, chase or follow up on something over days](docs/tasks.md)
+  — the list a daily 6 AM run (`bin/claude-tasks`) works through and texts him about; add new tasks
+  here
 - [Temp notes — short-lived notes about a pending decision or errand, each with a delete-by date](docs/temp/README.md)
   — check here when Robbie mentions an undecided plan; if a note is past its `delete_by`, tell him
   instead of acting on it

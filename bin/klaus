@@ -2,8 +2,8 @@
 """Message or ring Robbie's phone from the number he saved as the contact "Klaus".
 
   klaus text MESSAGE     send him a Signal message
-  klaus replies          print the Signal messages he has sent back since the last time this ran,
-                         and any note-to-self an agent on his other Mac left in Klaus's account
+  klaus replies          print the Signal messages he has sent back in the last 24 hours, and any
+                         note-to-self an agent on his other Mac left in Klaus's account
   klaus call [MESSAGE]   ring his phone; if he or his voicemail picks up, MESSAGE is read aloud
 
 Calls go through Twilio. Messages go through signal-cli, whose Signal account is registered on the
@@ -12,19 +12,25 @@ number. The Twilio credentials and both phone numbers are in the Agents-Personal
 ~/.claude/docs/api-keys.md), because this repo is public.
 """
 import base64
+import datetime
+import fcntl
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 SECRETS = ("TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET",
            "TWILIO_FROM_NUMBER", "ROBBIE_PHONE_NUMBER")
 DEFAULT_CALL_MESSAGE = "This is Klaus. Check your texts."
 REPLY_WAIT_SECONDS = 5
+REPLY_LOG = Path.home() / ".local/state/klaus/replies.jsonl"  # bin/claude-tasks reads this too
+SHOW_REPLIES_SECONDS = 24 * 60 * 60
 
 
 def signal(*arguments):
@@ -42,21 +48,40 @@ def text(message):
 
 
 def replies():
-    # Receiving takes the messages off Signal's server, so each reply is printed exactly once.
-    for line in signal("receive", "--timeout", str(REPLY_WAIT_SECONDS)).splitlines():
-        envelope = json.loads(line)["envelope"]
-        received = envelope.get("dataMessage")
-        if received and envelope.get("sourceNumber") == os.environ["ROBBIE_PHONE_NUMBER"]:
-            if received.get("message"):
-                print(received["message"])
+    # Receiving takes the messages off Signal's server, so keep them in a log. Otherwise the first
+    # session to check would swallow a reply meant for another one.
+    REPLY_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with REPLY_LOG.open("a+") as reply_log:
+        fcntl.flock(reply_log, fcntl.LOCK_EX)
+        for line in signal("receive", "--timeout", str(REPLY_WAIT_SECONDS)).splitlines():
+            envelope = json.loads(line)["envelope"]
+            received = envelope.get("dataMessage")
+            # What the other Mac sends as Klaus is synced here. Its texts to Robbie are too, so only
+            # keep notes to self, labelled because an agent wrote them and not Robbie.
+            sent = (envelope.get("syncMessage") or {}).get("sentMessage") or {}
+            if received and envelope.get("sourceNumber") == os.environ["ROBBIE_PHONE_NUMBER"]:
+                author, message = "robbie", received
+                if not message.get("message"):
+                    print("klaus: skipped a message from Robbie with no text (a photo, reaction, ...)",
+                          file=sys.stderr)
+            elif sent.get("destinationNumber") == os.environ["TWILIO_FROM_NUMBER"]:
+                author, message = "agent", sent
             else:
-                print("klaus: skipped a message from Robbie with no text (a photo, reaction, ...)",
-                      file=sys.stderr)
-        # What the other Mac sends as Klaus is synced here. Its texts to Robbie are too, so only
-        # print notes to self, labelled because an agent wrote them and not Robbie.
-        sent = (envelope.get("syncMessage") or {}).get("sentMessage") or {}
-        if sent.get("message") and sent.get("destinationNumber") == os.environ["TWILIO_FROM_NUMBER"]:
-            print(f"[note-to-self from an agent on the other Mac] {sent['message']}")
+                continue
+            if message.get("message"):
+                entry = {"time": envelope["timestamp"] / 1000, "from": author,
+                         "text": message["message"],
+                         "quoting": (message.get("quote") or {}).get("text")}
+                reply_log.write(json.dumps(entry) + "\n")
+        reply_log.flush()
+        reply_log.seek(0)
+        logged = [json.loads(line) for line in reply_log]
+    for entry in logged:
+        if entry["time"] > time.time() - SHOW_REPLIES_SECONDS:
+            sent_at = datetime.datetime.fromtimestamp(entry["time"]).strftime("%a %H:%M")
+            label = "[note-to-self from an agent on the other Mac] " if entry["from"] == "agent" else ""
+            quoting = f" (quoting: {entry['quoting']})" if entry["quoting"] else ""
+            print(f"[{sent_at}] {label}{entry['text']}{quoting}")
 
 
 def call(message):
