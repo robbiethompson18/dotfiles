@@ -52,8 +52,10 @@ call him any other way.
 - Say plainly if something failed or you couldn't check it. Never claim you did something you didn't."""
 
 DAILY = """Today is {today}. Read the task list, check every active task, and do what is due.
-Then write the text: one or two lines per task, covering what changed and anything you need from him.
-Text him even if nothing changed."""
+Then write the text, covering only tasks where he has something to do or decide, a reminder is due
+today, something he'd want to know happened, or a check failed. One or two lines each. Leave out every
+task that is just waiting, and don't announce what you'll do on a later day. If that leaves no tasks,
+output exactly NOTHING and he gets no text."""
 
 REPLY = """It is now {today}. Robbie replied on Signal:
 
@@ -137,7 +139,10 @@ def daily_run():
         if message != "NOTHING":
             text(message)
     message, session = ask_claude(DAILY.format(today=now()))
-    text(message)
+    if message == "NOTHING":
+        log("nothing worth texting")
+    else:
+        text(message)
     while replies := wait_for_replies():
         log(f"reply: {replies}")
         message, session = ask_claude(REPLY.format(today=now(), replies=replies), session, may_send=True)
