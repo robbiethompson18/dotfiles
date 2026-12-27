@@ -14,6 +14,9 @@ his personal repos.
   — public-repo rule, the 2026-09-07 history purge, what setup-symlinks.sh links where
 - [Agent and editor writing the same file — read before changing how /watch-writing edits a file Robbie has open, or VS Code's save-conflict setting](docs/agent-edit-collisions.md)
   — why autosave overwrote agent edits, the overwrite-silently + merge-back fix, options not taken
+- [watch-writing on the Docs connector — read before changing how /watch-writing reads, polls or edits a Google Doc, or bringing back the gvim bridge](docs/watch-writing-docs-connector.md)
+  — why the bridge was dropped on 2026-12-27, measured poll cost and change signals, what is still
+  untested
 - [AGENTS.md instead of CLAUDE.md — read before adding a CLAUDE.md, CLAUDE.local.md or instruction-file symlink anywhere, or when a repo's instructions don't load](docs/agents-md.md)
   — tested loading rules for the two names, the both-files setting, why the global file is still
   linked as CLAUDE.md, how AGENTS.local.md gets loaded

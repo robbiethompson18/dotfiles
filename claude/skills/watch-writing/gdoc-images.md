@@ -1,9 +1,9 @@
 # Putting an image into a Google Doc
 
 The Docs API can't do it privately: `insertInlineImage` only takes a URL anyone can fetch, and a
-private Drive URL fails ("should be publicly accessible"). `gdoc.ts` has no image support either.
-What works is uploading the PNG to Robbie's Drive, unshared, and inserting it through the Docs menu
-in Chrome. Nothing is made public. First used 2026-12-08.
+private Drive URL fails ("should be publicly accessible"). What works is uploading the PNG to
+Robbie's Drive, unshared, and inserting it through the Docs menu in Chrome. Nothing is made public.
+First used 2026-12-08.
 
 Needs the Google Drive connector and Claude in Chrome, on the Chrome profile signed into the doc's
 Google account (`~/.claude/docs/chrome-profiles.md`). Load every tool in one ToolSearch:
@@ -16,9 +16,10 @@ Google account (`~/.claude/docs/chrome-profiles.md`). Load every tool in one Too
    `base64Content: "sha256:<64 hex>:<absolute path>"`. That last value is a file reference: the app
    fills in the bytes, so don't base64 anything. Keep the file id. Titles must differ in their first
    ~20 characters, because the picker truncates them.
-2. **Mark the spot.** A new image goes where a selection is, so make one without the mouse: push a
-   one-word marker paragraph (`IMGSLOT1`) with `gdoc.ts` where the image belongs. To replace an
-   existing image, skip the marker and select that image in step 5.
+2. **Mark the spot.** A new image goes where a selection is, so make one without the mouse: add a
+   one-word marker paragraph (`IMGSLOT1`) where the image belongs, with an `insert-after` edit
+   (`SKILL.md`, "`docs` mode"). To replace an existing image, skip the marker and select that image
+   in step 5.
 3. **Open the doc** in a new tab (`tabs_context_mcp`, `tabs_create_mcp`, `navigate` with the
    `?tab=`). Wait 7 s. A "You're currently signed in as" notice appears top right about 5 s after
    load; click its OK once a screenshot shows it. Batch steps with `browser_batch` and take
@@ -34,8 +35,9 @@ Google account (`~/.claude/docs/chrome-profiles.md`). Load every tool in one Too
    "Recent" and "File type" chips), zoom on the panel to read the names, click your file's row
    (today's uploads are first), check the footer reads "1 selected", click the blue Insert button at
    the panel's bottom right. Wait 5 s, screenshot the doc at full scale and check the image.
-8. **Clean up.** `trash_file` every upload, close the tab, `gdoc.ts pull`. If a marker is still
-   there beside the image, delete it with a push.
+8. **Clean up.** `trash_file` every upload, close the tab, then read as after any write
+   (`SKILL.md`, "After a write"): the image's line in the dump holds `⟦image⟧`. If a marker is still
+   there beside it, remove it with a `delete` edit.
 
 ## What to know
 
@@ -50,4 +52,4 @@ Google account (`~/.claude/docs/chrome-profiles.md`). Load every tool in one Too
 - Never share the Drive file. Never click anything that opens a browser dialog.
 - Two or three failed browser calls in a row: stop, leave the note, and reply with the PNG paths and
   what failed.
-- Tables: still no route. Reply with what you'd put there.
+- Tables need none of this: the `table` edit in `SKILL.md` makes one.

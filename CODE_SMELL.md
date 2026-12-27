@@ -18,3 +18,8 @@ work for both agents.
 Nov 18 1:20pm PST: cc-sessions re-reads every transcript on each launch (~6s for 3.4 GB, streamed into fzf
 so the picker opens at once). No cache. A queued prompt that was later merged into a typed one shows
 up as two rows, because both branches are in the transcript.
+
+Dec 27 11:17am PST: /watch-writing `docs` mode was ported to the Google Docs connector and tested only
+with API writes, never with Robbie typing in the browser. Untested paths and open tuning (poll cost,
+the 180 s Bash backgrounding that may also hit `wait.py` in `file` mode) are listed in
+docs/watch-writing-docs-connector.md.

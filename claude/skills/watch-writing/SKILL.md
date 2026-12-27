@@ -2,10 +2,9 @@
 name: watch-writing
 description:
   Watch one piece of writing while Robbie writes it (a local markdown file such as a blog post, or a
-  Google Doc tab, in gvim or in Docs itself), addressing every `@c` note, filling in placeholders,
-  fixing typos and making the charts he asks for, as they appear. Use when Robbie runs
-  `/watch-writing <file, post, docs link or gvim link>` (or the old name `/watch-gdoc`), or asks you
-  to watch a file, post or doc for `@c` notes.
+  Google Doc tab), addressing every `@c` note, filling in placeholders, fixing typos and making the
+  charts he asks for, as they appear. Use when Robbie runs `/watch-writing <file, post or docs
+  link>` (or the old name `/watch-gdoc`), or asks you to watch a file, post or doc for `@c` notes.
 ---
 
 # Watch Writing
@@ -19,51 +18,48 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
 
 ## Modes
 
-| Mode   | He writes in                                                         | You edit                     | Replies go in                     |
-| ------ | -------------------------------------------------------------------- | ---------------------------- | --------------------------------- |
-| `file` | a local markdown file                                                | the file, with the Edit tool | an `@robbie (re "…"):` paragraph  |
-| `gvim` | a Google Doc via gvim (`docvim.localhost`, or his `~/gdocs/` mirror) | your own copy, via `gdoc.ts` | a `<!-- claude: … -->` local note |
-| `docs` | the Google Doc in the browser                                        | your own copy, via `gdoc.ts` | an `@robbie (re "…"):` paragraph  |
+| Mode   | He writes in                 | You edit                                 |
+| ------ | ---------------------------- | ---------------------------------------- |
+| `file` | a local markdown file        | the file, with the Edit tool             |
+| `docs` | a Google Doc, in the browser | the doc, with the Google Docs connectors |
+
+Replies go in the piece itself, as an `@robbie (re "…"):` paragraph after the note.
 
 ## Setup
 
 1. **Resolve the target and mode.**
-   - gvim link (`http://docvim.localhost/open?url=<encoded docs url>`): `gvim`, Docs URL from `url`.
-     Path under `~/gdocs/`: `gvim`, URL from its `gdoc:` front matter (never watch that file).
-   - Docs URL: `gvim` if `curl -s http://127.0.0.1:7108/api/mirrors` lists the tab and its file
-     changed today, else `docs`. Don't ask which. Keep `?tab=`.
+   - Docs URL (`docs.google.com/document/d/<docId>/…`): `docs`. Keep `?tab=`.
    - Anything else: `file`. In `~/repos/personal-website` a post name means
      `posts/<folder>/FINAL_POST.md` (quote it; folders have spaces).
    - No argument or several matches: list candidates and ask.
-2. **Doc modes:** `curl -sf http://127.0.0.1:7108/api/auth` must show `"authed":true`. Otherwise
-   tell Robbie (`launchctl kickstart -k gui/$(id -u)/com.robbie.gvim`, sign in at
-   `http://docvim.localhost`) and stop.
-3. **Doc modes: check the bridge can open the doc** before spawning anything:
-   `node ~/repos/gvim/scripts/gdoc.ts pull "$TMPDIR/watch-writing/probe.md" "<docs url>"`. The
-   bridge is signed into Robbie's personal Google account (`/api/auth` shows its email) and stays
-   there: gvim is an unverified OAuth app, so a Workspace account he isn't admin of (Redwood's)
-   probably can't authorize it. He shares every doc he wants watched with that personal account. A
-   `Google API 403` means he hasn't shared this one yet: ask him to share it, as Editor, with the
-   email `/api/auth` reports, and stop until he has. Don't share it yourself, don't re-auth the
-   bridge, and don't fall back to the Google Docs/Drive connectors.
-4. If a watcher for this target is already running in this session, say so and stop.
-5. Spawn one background `general-purpose` subagent:
+2. **`docs`: check the connectors can open the doc** before spawning anything. Load them with one
+   ToolSearch (the `select:` line under "`docs` mode") and call `list_file_revisions` with the doc
+   id. They act as the Google account connected to this Claude account, so edits are Robbie's own
+   and nothing needs sharing. Tools missing: tell him the Google Docs and Drive connectors are off
+   and stop. An error on the doc: it lives in another Google account, so tell him and stop. Don't
+   request access or share it.
+3. If a watcher for this target is already running in this session, say so and stop.
+4. Spawn one background `general-purpose` subagent:
    `Read ~/.claude/skills/watch-writing/SKILL.md and run its "Watcher loop" in <mode> mode for <path or docs url>.`
-   Add where the piece's facts live, if you know. Tell Robbie the mode, that it stops after two idle
-   hours, and that he can stop it sooner.
+   Add `Make every edit a suggestion.` if he asked for suggestions or tracked changes. Add where
+   the piece's facts live, if you know. Tell Robbie the mode, that it stops after two idle hours,
+   and that he can stop it sooner.
 
 ## Watcher loop (the subagent)
 
-`W="$TMPDIR/watch-writing"` (`mkdir -p`). Doc modes: `G="node $HOME/repos/gvim/scripts/gdoc.ts"`,
-`F="$W/<docId>.<tabId>.md"`. `file` mode: `F` is the file, `P="$W/<file name>.prev"`.
+`W="$TMPDIR/watch-writing"` (`mkdir -p`). `file` mode: `F` is the file, `P="$W/<file name>.prev"`.
+`docs` mode: `G=~/.claude/skills/watch-writing/gdoc.py`, `D=<docId>`, `J="$W/$D.json"` (the last
+read), `F="$W/$D.txt"` (its text), `S="$W/$D.tick"` (poll state). Variables don't outlive a Bash
+call: set them again in each one.
 
 1. **Start.** `file`: read the repo's `AGENTS.md` and the file, `cp "$F" "$P.0"` (never
-   overwritten). Doc modes: `$G pull "$F" "<docs url>"`. Then run a pass.
-2. **Wait** (Bash timeout 600000) until it changes and he pauses: `file`:
-   `python3 -I ~/.claude/skills/watch-writing/wait.py "$F" "$P"`; doc modes: `$G wait "$F"`, then on
-   exit 0 `cp "$F" "$F.prev" && $G pull "$F"`. Exit 0: run a pass (`file`: then `cp "$F" "$P"`).
-   Exit 3: wait again. Stop after 13 exit-3s in a row (about two hours) and report.
-3. **Stay lean.** Diff against `$P` / `$F.prev` and grep for notes; don't re-read the whole file.
+   overwritten). `docs`: "Start" under "`docs` mode". Then run a pass.
+2. **Wait** until it changes and he pauses. `file` (Bash timeout 600000):
+   `python3 -I ~/.claude/skills/watch-writing/wait.py "$F" "$P"`. Exit 0: run a pass, then
+   `cp "$F" "$P"`. Exit 3: wait again. Stop after 13 exit-3s in a row (about two hours) and report.
+   `docs`: "Wait" under "`docs` mode".
+3. **Stay lean.** Diff against `$P` (`docs`: the changed lines `dump` prints) and grep for notes;
+   don't re-read the whole file.
 
 ### A pass
 
@@ -82,12 +78,13 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
    researching the value as you would for a note, and replace the brackets too (`{x} mm` → `40 mm`).
    No reply needed; you may leave a short one when the fill was ambiguous (several plausible values,
    or you guessed what he meant). Other placeholders: fill only when unambiguous, otherwise log it.
-   Links are `[text](url)`. A note attached to a placeholder governs it.
+   Links are `[text](url)` in a file and real links in a doc. A note attached to a placeholder
+   governs it.
 5. **Typos.** Real misspellings, doubled words, wrong homophones, agreement slips, broken markdown
    or links. Never style, word choice, US/UK spelling, casual spellings, or text inside notes and
    comments.
-6. **Wrap** by hand any paragraph your edit pushed past the limit (100 columns in doc modes), and
-   your replies. No formatter unless the mode notes say so.
+6. **Wrap** (`file` mode) by hand any paragraph your edit pushed past the limit, and your replies.
+   No formatter unless the mode notes say so. A Docs paragraph is never wrapped.
 7. **Voice:** plain, direct, his.
 8. **Sources are hyperlinks on the words they support**, as he writes them, footnotes included:
    `bandwidth per chip [shrinks as the cluster grows](https://arxiv.org/abs/2304.01433)`. Never add
@@ -129,48 +126,108 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
 - After a pass that changed the file: `npx prettier --write "<path>"`. Never `./lint.sh`.
 - Stop when frontmatter flips to `draft: false`.
 
-## Doc modes (`gvim`, `docs`)
+## `docs` mode
 
-- You edit your own pulled copy; `$G push "$F"` three-way merges into Docs and his editor. Never
-  touch his `~/gdocs/` mirror. Exit 2: resolve the `<<<<<<<` markers keeping his text, push again.
-  `server rejected the edit`: you broke the dialect or a placeholder; fix and push.
-- Format (`~/repos/gvim/docs/file-mirror.md`): blank-line paragraphs wrapped at 100, `_italic_`,
-  `**bold**`. `⟦…⟧` / `⟪…⟫` placeholders and front matter stay byte-identical. Existing footnotes
-  (`[^3]`) are read-only; add one as `[^name]` plus a `[^name]: text` paragraph. Pulls and pushes
-  reformat the file; don't run a formatter.
-- **Links in footnotes** don't survive gvim: it inserts a new footnote as plain text, and pulls don't
-  show links in existing ones. Push the footnote's plain text, then link its words with the Google
-  Docs connector: `read_doc` for the footnote's id and character positions, then `update_doc` with an
-  `updateTextStyle` link request and that revision as `requiredRevisionId`. If the connector can't
-  open the doc, put the URLs in a reply instead.
+Three connector tools do everything, as Robbie's own Google account. Load them with one ToolSearch:
+`select:mcp__claude_ai_Google_Docs__read_doc,mcp__claude_ai_Google_Docs__update_doc,mcp__claude_ai_Google_Drive__list_file_revisions`.
+`gdoc.py` (`python3 -I $G --help`) turns what they return into text and your edits into requests.
+It never talks to Google.
+
+- **Read:** `read_doc` (only `documentId`), then
+  `python3 -I $G grab $D "$J" && python3 -I $G dump "$J" "$F"`. A long doc's JSON is saved to a
+  file by the app and a short one comes back inline, thousands of tokens of it. `grab` copies either
+  out of the session transcript: never read `$J` or a `read_doc` result, and never type one into a
+  file. `dump` writes the tab one paragraph per line, keeps the last dump as `$F.prev` and prints
+  the lines that changed. The URL's `?tab=` value goes on `dump`, `edit` and `fonts` as `--tab`.
+- **The dump:** `#` headings, `-`/`1.` list items, `|row,col|` table cells, `[text](url)` links,
+  `[^2]` footnote marks with their text at the end. `⟦+…⟧` and `⟦-…⟧` are someone's pending
+  suggestions, `⟦image⟧`-style marks are things with no text: neither is live text. Never fix
+  inside one; a note inside one gets a reply.
+- **Seen:** `python3 -I $G tick "$S" $D --seen` records that everything up to the newest read is
+  handled, and says how the doc gets polled. A long doc, whose read is saved to a file, is polled by
+  `read_doc`. A short one, whose read comes back inline, is polled by its revision list: for it,
+  call `list_file_revisions` (only `fileId`) before every read, or `--seen` refuses. `tick` finds
+  all of this in the session transcript: you never pass it a value. Never poll Drive
+  `get_file_metadata`: its `modifiedTime` lags by minutes.
+- **Start:** read, then `tick --seen`; if it refuses, do what it says. Read `$F` once in full for
+  the first pass.
+- **Wait:** spawn the poller below with the Agent tool (`subagent_type: "general-purpose"`,
+  `model: "haiku"`), then end your turn with one line. Its reply wakes you; don't sleep or poll
+  meanwhile. `PASS`: it has just read the doc, so `grab`, `dump`, run a pass (if `grab` fails, read
+  yourself) and end it with `tick --seen`, even if you wrote nothing. `RESPAWN`: spawn it again.
+  `STOP`: report and stop. Anything else: `TaskStop` it in case it still runs, then spawn it
+  again; after three such replies in a row, or with no Agent tool, run its loop yourself.
+- **Edit:** write the pass's edits as a JSON list to `$W/$D.edits.json`, then
+  `python3 -I $G edit "$J" "$W/$D.edits.json"`. It prints what each edit does and the `update_doc`
+  arguments: send them unchanged. One batch per read. Every phrase is the doc's own text (no dump
+  markup) and must occur once in the tab, or once in the paragraph `"in"` names.
+  - `{"op":"replace","find":"teh","with":"the"}`: typos (only the letters that differ change, so
+    a link or bold on the word survives); a blank with its note (`"find":"XX (@c fill in)"`); add
+    `"url"` to link the new text.
+  - `{"op":"delete","find":" (@c link peltzman)"}`: a handled blank-filling note, brackets and
+    spare space included. No done marker.
+  - `{"op":"link","find":"shrinks as the cluster grows","url":"…"}`: body or footnote.
+  - `{"op":"insert-after","after":"<words from his paragraph>","text":"…","links":{"<words>":"…"}}`:
+    a new Normal text paragraph after that one, whatever its style.
+  - `{"op":"table","after":"…","rows":[[…],[…]],"bold_header":true}`, when he asks for a table.
+  - `{"op":"footnote","after":"<words the mark follows>","text":"…"}`: `edit` prints a second
+    call to send for its text. Existing footnotes are edited and linked like body text.
+  - `{"op":"comment","find":"<snippet>","text":"…"}`: a Docs comment on the snippet, only when he
+    asks for one. The `Written by Robbie's Claude:` prefix is added for you.
+- **`edit` refuses** a phrase that is missing, ambiguous or inside a pending suggestion, and prints
+  nothing to send. Fix the phrase. Text inside a pending suggestion gets a reply or a log line.
+- **A rejected write** ("does not match the latest revision") means he typed since your read. Read
+  again, run the same `edit` command again and send at once. Never drop `writeControl`, never
+  change an index by hand.
+- **After a write:** read (a short doc: `list_file_revisions` first), `grab`, `dump`, then
+  `python3 -I $G fonts "$J" --fix`, then `tick --seen`. The changed lines `dump` prints must be your
+  edits and nothing else: check each one's text, and that a reply is a plain line, not a heading or
+  list item. Changed lines you didn't write are his: run the pass on them now.
+- **Replies:** an `insert-after` paragraph, `@robbie (re "<first words of the note>"): <answer>`,
+  right after the note's paragraph. Leave his note; track handled ones in `$W`. Everyone on the doc
+  sees these, so keep them short.
+- **Pasted fonts.** The dump can't show fonts, so text Robbie pasted can sit in the wrong font or
+  size (footnotes especially). `fonts --fix` lists body text in a font that is neither the doc's
+  Normal text font nor monospace and footnote text that isn't 10pt, and leaves fonts alone in a doc
+  whose look comes from direct formatting. Log each line. If it prints `update_doc` arguments, send
+  them, then read again before `tick --seen`. If that write is rejected, leave it for the next
+  pass.
+- **Suggestions.** Told to make every edit a suggestion: add `--suggest` to each `edit` and don't
+  send font fixes. A suggested reply shows as a heading or list item until he accepts it. Your own
+  pending suggestions are finished work: don't redo them or reply to them.
 - **Charts and images go into the doc; you put them there.** Make the chart as in `file` mode (in
   the repo the piece's numbers come from, committed if Robbie has said to), then insert the PNG with
   `~/.claude/skills/watch-writing/gdoc-images.md`: a private Drive upload plus the Docs Insert menu
   in Chrome. Never hand back a list of PNG paths because "agents can't add images". Only if that
   route fails two or three times, reply with the paths and what failed.
-- **Pasted fonts.** Your file can't show fonts, so text Robbie pasted can sit in the wrong font or
-  size (footnotes especially) without you seeing it. End every pass, after your last push, with
-  `$G fonts "$F" --fix`. It resets body text in a font that is neither the doc's Normal text font
-  nor monospace, sets footnote text to 10pt, and leaves fonts alone in a doc whose look comes from
-  direct formatting. Log each line it prints. If it fails because the doc changed under it, leave it
-  for the next pass.
-- No tables: leave the note and reply with what you'd put there.
-- Delete handled blank-filling notes with no done marker.
-- Docs comments only when he asks:
-  `$G comment "$F" "Written by Robbie's Claude: <text>" --quote "<exact snippet>"`.
 
-### `gvim` replies
+### The poller
 
-An HTML comment in its own paragraph (or own line under a list item) stays out of Docs. Reply with
-`<!-- claude: … -->` under the paragraph, or under his `<!-- @c … -->` note, which you leave in
-place. Wrap it at 100 by hand; no `-->` inside. Never put a comment mid-sentence: that reaches Docs.
+A cheap model makes the poll calls, because only a model can reach the connectors. `tick` does the
+thinking: it reads each result out of the transcript, waits (20 s between polls for 10 minutes
+after a change, then 60 s, then 120 s after half an hour), and prints the poller's next step. A
+pass starts once the doc has changed and then stayed the same for one poll, or has kept changing
+for three. After two idle hours it says `STOP`. `$S.log` has a line per poll. If `tick --seen` says
+the revision list missed changes, put that in your final summary.
 
-### `docs` replies
+The prompt, with the doc id and `$S` written out in full:
 
-Same `@robbie (re "…"):` paragraph as `file` mode, right after the note's paragraph. Leave his note;
-track handled ones in `$W`. Everyone on the doc sees these, so keep them short.
+```text
+You are a timer. Run one command again and again and do what its last line says. Do nothing
+else: no other tools, no change to the command, no sleep, no remarks about what you see.
+First call ToolSearch with: select:mcp__claude_ai_Google_Drive__list_file_revisions,mcp__claude_ai_Google_Docs__read_doc
+The command, for the Bash tool with timeout 300000:
+python3 -I ~/.claude/skills/watch-writing/gdoc.py tick "<$S>" <docId>
+It waits by itself, then prints one line. A line that starts with POLL names one tool call: make
+that call and run the command again, both in the same message. A line that starts with any
+other word tells you what to reply: do what it says, reply with only that, and stop.
+read_doc often answers "Error: result exceeds maximum allowed tokens. Output has been saved
+to ...". That is a normal answer, not a failure: the command reads that file itself. Never
+open the file, never stop because of it, and keep going however many times POLL comes back.
+```
 
 ## Stopping
 
-When Robbie says stop, `TaskStop` the subagent and say so. When it stops on its own, relay its
-summary.
+When Robbie says stop, `TaskStop` the subagent and say so; that ends its poller too. In `docs` mode
+first `touch "$TMPDIR/watch-writing/<docId>.tick.stop"`, which ends a poller that outlived it. When
+it stops on its own, relay its summary.
