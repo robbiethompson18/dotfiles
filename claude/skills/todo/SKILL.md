@@ -26,9 +26,9 @@ Start with `git -C ~/repos/dotfiles-private pull --rebase --autostash`, then rea
 The 6 AM run is a fresh Claude that knows only what the file says. Write out names, addresses,
 links, Gmail thread ids and absolute dates (with the weekday). Look up what you can yourself.
 
-That run can only search and read Gmail, edit the list, text Robbie, and reply in an existing email
-thread after he approves the wording. It has no web, browser, calendar or other files. If a task
-needs more than that, write it as a reminder to Robbie, and tell him so.
+That run has full access: shell, web, his purple Chrome, Gmail, Calendar and so on. It asks him by
+text before it emails anyone, spends money or does anything that can't be undone, so say in the task
+which steps need his yes.
 
 Work out "Done when" and the first date from what he said. Ask only if you can't make a sensible
 guess. Passwords, card numbers and the like never go in the file.
@@ -37,8 +37,5 @@ guess. Passwords, card numbers and the like never go in the file.
 
 Commit only `claude-notes/tasks.md` and push, without asking. The daily run doesn't commit its own
 edits, so the diff may include some: keep them.
-
-Nothing pulls this repo automatically on the MacBook Pro (`Roberts-MacBook-Pro`). If you are on
-another machine, tell Robbie the 6 AM run won't see the change until someone pulls there.
 
 Then show him the task as saved, in a few lines, with the date he'll next hear about it.

@@ -51,6 +51,9 @@ bed.
 
 ## Tool restrictions
 
+- Robbie runs every Claude with permissions bypassed and wants it that way, so don't fuss over
+  permissions: give any headless run or script you write full access too, not a tool allowlist. The
+  list under Sensitive Things still applies.
 - On macOS, put `pkill`/`pgrep` options before the pattern. BSD stops parsing options at the first
   pattern, so `pkill -f foo -P 1` kills everything matching `foo` OR `-P` OR `1`. This has killed
   Chrome and Slack.
