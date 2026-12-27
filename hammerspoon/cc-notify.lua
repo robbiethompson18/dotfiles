@@ -1,10 +1,11 @@
--- Native notifications when a Claude Code session waits on Robbie.
+-- Native notifications when a Claude Code session stops or waits on Robbie.
 --
 -- bin/cc-state writes each iTerm pane's state to ~/.cache/cc-state/<session uuid>.label, the
--- words behind a blocking state to .why and non-blocking questions to .question. This watches that
--- folder and posts a notification whenever a pane moves into blocked (or the words
--- change), or its non-blocking questions change. Title is the pane's name plus the state, body is
--- the words. Clicking focuses the pane; replying types the reply into it and presses Enter.
+-- words behind a blocking state to .why, non-blocking questions to .question and, each time Claude
+-- stops, a status line and the start of its last message to .stopped. This watches that folder and
+-- posts a notification whenever a pane moves into blocked (or the words change), its non-blocking
+-- questions change, or Claude stops. Title is the pane's name plus the state, body is the words.
+-- Clicking focuses the pane; replying types the reply into it and presses Enter.
 
 local stateDir = os.getenv("HOME") .. "/.cache/cc-state/"
 local blockingStates = { blocked = "BLOCKED" }
@@ -17,11 +18,16 @@ local function readFile(path)
   return text ~= "" and text or nil
 end
 
--- What a pane is waiting on: "<state>\n<words>" for a blocking state, nil otherwise; and the questions.
+-- What a pane is waiting on: "<state>\n<words>" for a blocking state, nil otherwise; the questions; and
+-- when Claude last stopped (the time, since two stops can have the same words).
 local function snapshot(uuid)
   local state = readFile(stateDir .. uuid .. ".label")
   local blocking = blockingStates[state] and (state .. "\n" .. (readFile(stateDir .. uuid .. ".why") or "")) or nil
-  return blocking, readFile(stateDir .. uuid .. ".question")
+  return {
+    blocking = blocking,
+    question = readFile(stateDir .. uuid .. ".question"),
+    stoppedAt = hs.fs.attributes(stateDir .. uuid .. ".stopped", "modification"),
+  }
 end
 
 -- uuid is passed as argv, never spliced into the script, so no quoting to get wrong.
@@ -109,23 +115,31 @@ end
 -- Seed from what is already on disk, so a reload doesn't re-announce everything.
 local seen = {}
 for file in hs.fs.dir(stateDir) do
-  local uuid = file:match("^(.+)%.label$") or file:match("^(.+)%.question$")
-  if uuid and not seen[uuid] then
-    local blocking, question = snapshot(uuid)
-    seen[uuid] = { blocking = blocking, question = question }
-  end
+  local uuid = file:match("^(.+)%.label$") or file:match("^(.+)%.question$") or file:match("^(.+)%.stopped$")
+  if uuid and not seen[uuid] then seen[uuid] = snapshot(uuid) end
 end
 
+-- Panes whose blocked notification went out since Claude last stopped. That stop is not announced
+-- again: Claude runs `cc-state blocked` and then ends its turn, which would notify twice.
+local announcedBlocked = {}
+
 local function check(uuid)
-  local blocking, question = snapshot(uuid)
-  local before = seen[uuid] or {}
-  seen[uuid] = { blocking = blocking, question = question }
-  if blocking and blocking ~= before.blocking then
-    local state, words = blocking:match("^(.-)\n(.*)$")
+  local now, before = snapshot(uuid), seen[uuid] or {}
+  seen[uuid] = now
+  if now.blocking and now.blocking ~= before.blocking then
+    local state, words = now.blocking:match("^(.-)\n(.*)$")
     notify(uuid, blockingStates[state], words ~= "" and words or "(no reason given)")
+    announcedBlocked[uuid] = true
   end
-  if question and question ~= before.question then
-    notify(uuid, "NON-BLOCKING QUESTION", question)
+  if now.question and now.question ~= before.question then
+    notify(uuid, "NON-BLOCKING QUESTION", now.question)
+  end
+  if now.stoppedAt and now.stoppedAt ~= before.stoppedAt then
+    if not (now.blocking and announcedBlocked[uuid]) then
+      local status, words = (readFile(stateDir .. uuid .. ".stopped") or "STOPPED"):match("^([^\n]*)\n?(.*)$")
+      notify(uuid, status, words)
+    end
+    announcedBlocked[uuid] = nil
   end
 end
 

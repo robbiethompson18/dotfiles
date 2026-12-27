@@ -24,6 +24,9 @@
 # UserPromptSubmit; the model replaces the state itself and drops the questions with `ack`, and every
 # prompt reminds it of both. The pane-status mod polls the files and draws colored banners above the
 # prompt bar.
+#
+# Every time Claude stops, the Stop hook writes .stopped (a status line, then the start of its last
+# message), only for the notifier; the banner ignores it.
 set -u
 
 [ -n "${ITERM_SESSION_ID:-}" ] || exit 0
@@ -33,6 +36,7 @@ q="${f%.label}.question"
 m="${f%.label}.mode"
 r="${f%.label}.review"
 w="${f%.label}.why"
+s="${f%.label}.stopped"
 
 case "${1:-}" in
   coding | experiment | review-bots | intermediate-results | results | questions | quiz) echo "$1" >"$f" && rm -f "$w" ;;
@@ -66,7 +70,7 @@ case "${1:-}" in
     case "${2:-}" in
       SessionStart)
         # A compacted or resumed session still owns its state, questions and reviews; a fresh one doesn't.
-        case "$(jq -r .source)" in compact | resume) ;; *) rm -f "$f" "$q" "$m" "$r" "$w" ;; esac
+        case "$(jq -r .source)" in compact | resume) ;; *) rm -f "$f" "$q" "$m" "$r" "$w" "$s" ;; esac
         ;;
       UserPromptSubmit)
         # Hook stdout lands in the model's context.
@@ -87,7 +91,19 @@ case "${1:-}" in
           echo 'If this message answers them, acknowledge the answer and run `cc-state ack` (or re-run `cc-state ask` with just the ones still open). If it does not, or the answer is insufficient, leave them up; you are welcome to ask again or sharpen the question.'
         fi
         ;;
-      StopFailure) echo "Claude Code hit an API error and stopped." >"$w" && echo blocked >"$f" ;;
+      Stop)
+        # Claude resumes by itself when a background task finishes, so the status says if any are running.
+        jq -r '
+          (.background_tasks // [] | length) as $n
+          | (if $n == 0 then "STOPPED" else "STOPPED, \($n) IN BACKGROUND" end),
+            (.last_assistant_message // "" | gsub("\\s+"; " ") | .[:300])
+        ' >"$s"
+        ;;
+      StopFailure)
+        # An API error ends the turn without a Stop hook, so record the stop here too.
+        echo "Claude Code hit an API error and stopped." >"$w" && echo blocked >"$f"
+        printf 'STOPPED\n%s\n' "$(cat "$w")" >"$s"
+        ;;
     esac
     ;;
   *)

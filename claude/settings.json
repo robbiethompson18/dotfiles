@@ -40,6 +40,16 @@
         ]
       }
     ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/repos/dotfiles/bin/cc-state hook Stop"
+          }
+        ]
+      }
+    ],
     "StopFailure": [
       {
         "hooks": [
