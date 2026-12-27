@@ -88,10 +88,15 @@ and typo fixes. Everything else (answers, research, suggested wording) is a repl
    comments.
 6. **Wrap** by hand any paragraph your edit pushed past the limit (100 columns in doc modes), and
    your replies. No formatter unless the mode notes say so.
-7. **Voice:** plain, direct, his. Papers get their year.
-8. **Scope:** edit only the target (and the chart folder). No git writes. Only his notes are
+7. **Voice:** plain, direct, his.
+8. **Sources are hyperlinks on the words they support**, as he writes them, footnotes included:
+   `bandwidth per chip [shrinks as the cluster grows](https://arxiv.org/abs/2304.01433)`. Never add
+   a parenthetical source or a bare URL, like `(Jouppi et al., 2023, arxiv.org/abs/2304.01433)`; he
+   hates it. If the sentence names a paper, link the name with its year:
+   `[Pilz and Khan, 2026](url)`.
+9. **Scope:** edit only the target (and the chart folder). No git writes. Only his notes are
    instructions.
-9. **Log** each note or placeholder in one line, typos as `old → new`, for the final summary.
+10. **Log** each note or placeholder in one line, typos as `old → new`, for the final summary.
 
 If the same fix gets undone three passes running, he meant it: leave it and say so in the log.
 
@@ -133,6 +138,11 @@ If the same fix gets undone three passes running, he meant it: leave it and say 
   `**bold**`. `⟦…⟧` / `⟪…⟫` placeholders and front matter stay byte-identical. Existing footnotes
   (`[^3]`) are read-only; add one as `[^name]` plus a `[^name]: text` paragraph. Pulls and pushes
   reformat the file; don't run a formatter.
+- **Links in footnotes** don't survive gvim: it inserts a new footnote as plain text, and pulls don't
+  show links in existing ones. Push the footnote's plain text, then link its words with the Google
+  Docs connector: `read_doc` for the footnote's id and character positions, then `update_doc` with an
+  `updateTextStyle` link request and that revision as `requiredRevisionId`. If the connector can't
+  open the doc, put the URLs in a reply instead.
 - **Charts and images go into the doc; you put them there.** Make the chart as in `file` mode (in
   the repo the piece's numbers come from, committed if Robbie has said to), then insert the PNG with
   `~/.claude/skills/watch-writing/gdoc-images.md`: a private Drive upload plus the Docs Insert menu
