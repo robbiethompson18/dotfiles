@@ -58,16 +58,34 @@ Costs: the shared layer also sits above a repo's `.claude/settings.json`, so a p
 override a shared scalar key (lists like `permissions.allow` still merge). Launches that bypass the
 alias (IDE extension, desktop app, scripts calling the binary) see only the per-profile file.
 
-Effort is one case of that. Through the alias every profile gets `effortLevel: "high"` from the
-shared file. Without it Fable 5.2 starts at its built-in medium. A top-level `effortLevel` in a
-profile's own file does not change that (tested 2026-12-17 on Claude Code 2.1.352 with `high` and
-`xhigh`: still medium), although the same key in a `--settings` file does. Per the settings
-reference this is by design: Claude Code ignores the user file's top-level `effortLevel` for Opus
-5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer, which all default to medium. The per-model key
-works in both places and is what `/effort` writes. So `~/.claude-rwrs/settings.json` carries
-`"modelSettings": {"claude-fable-5-2": {"effortLevel": "high"}}`, set by hand on one Mac, not by
-`setup-symlinks.sh`. Keys are full model IDs, so a new model needs a new entry. To check what a
-launch gets, have the session run `echo $CLAUDE_EFFORT`.
+Effort is one case of that. Since 2026-12-27 the shared file has no top-level `effortLevel`, only
+per-model entries under `modelSettings`: `high` for Fable 5.2 and 5.1, `medium` for Opus 5.6 and
+5.5, Sonnet 5.6 and Haiku 5.5. Those are the API's own defaults, which is what Robbie wants
+everywhere. Claude Code's built-in default differs for one model: it sends `medium` for Fable 5.2.
+Before that date the shared file had a top-level `effortLevel: "high"`, which put every model at
+`high`, because a top-level key in a `--settings` file beats a per-model key in a profile's own
+file.
+
+- Keys are full model IDs, so a new model needs a new entry. Without one it gets Claude Code's
+  built-in default.
+- `/effort <level>`, or Enter in the `/effort` or `/model` slider, saves the pick to the profile's
+  own file under `modelSettings`. The shared entry for that model shadows it, so the save does
+  nothing at the next launch through the alias. Shift+Up/Down, `s` in the slider and `--effort` are
+  for the session only and save nothing (per the docs, not tested here). There is no setting that
+  turns saving off.
+- `CLAUDE_CODE_EFFORT_LEVEL=auto` (shell or the settings `env` block) makes Claude Code send no
+  effort at all, so the API default applies to every model, current and future. Not used, because
+  the variable also beats `--effort` and, per the docs, `/effort`: effort could not be changed in a
+  session.
+- A top-level `effortLevel` in a profile's own file is ignored for Opus 5.5, Sonnet 5.5, Haiku 5.5,
+  Fable 5.2 and newer (by design, per the settings reference; tested 2026-12-17 on 2.1.352). The
+  per-model key works there. So for launches that bypass the alias, each profile's own file carries
+  `"modelSettings": {"claude-fable-5-2": {"effortLevel": "high"}}`, set by hand on one Mac, not by
+  `setup-symlinks.sh`.
+- `echo $CLAUDE_EFFORT` in a session shows the level, except under `CLAUDE_CODE_EFFORT_LEVEL=auto`,
+  where it prints `high` for every model although nothing is sent. To see what is really sent,
+  point `ANTHROPIC_BASE_URL` at a local server that logs `output_config` from the request body
+  (how the above was tested, 2026-12-27 on 2.1.358).
 
 Claude Code does not read a user-scope `~/.claude/settings.local.json` (`settings.local.json` is
 project-scope only); anything in one is inert. Delete it if a machine grows one.
