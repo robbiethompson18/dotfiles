@@ -62,6 +62,13 @@ bed.
 
 Never use MUI (`@mui/*`, including DataGridPro); for tables use Robbie's native `LogViewer` (`packages/ui/src/components/log-viewer`, imported as `@asymmetric/ui/log-viewer` in deepresponse-core).
 
+## Apple's built-in models
+
+Never use the speech, text recognition or other models built into macOS and iOS (`say`,
+AVSpeechSynthesizer, Vision's text recognition, Live Text) for anything Robbie will read or hear.
+They are all worse than what we have. For speech use Kokoro (see the audio voice note under Docs).
+To read the text in a picture, show the picture to a Claude model.
+
 ## File links:
 
 When Robbie asks for a link to a file, give the full path so that the link in his editor works. Eg:
