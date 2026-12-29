@@ -1,8 +1,9 @@
 ---
 name: todo-imessages
 description:
-  Triage the notes Robbie texts himself on iMessage since his last "done" marker. Links go into the
-  Reading List tab of his Stack doc, todos get listed in chat and worked through one at a time. Use
+  Triage the notes Robbie texts himself on iMessage since his last "done" marker. Reading
+  links are already picked up by his Reader app, todos get listed in chat and worked through one at
+  a time. Use
   when Robbie runs /todo-imessages or asks to go through his messages or notes to himself.
 ---
 
@@ -38,7 +39,7 @@ mid-token, e.g. with `.eyJ`). Treat the pair as one link.
 ## 2. Sort each note into one bucket
 
 - **Reading**: articles, papers, videos, podcasts, tweets, books, and posts named without a link
-  ("X post LW"). These go in the doc (step 3).
+  ("X post LW"). His Reader app takes these from the same notes by itself (step 3).
 - **Todo**: anything with an action. Errands, people to contact, things to buy, book or apply for
   (application forms and residency pages are todos, not reading), things to look into.
 - **Everything else**: blog post ideas, research ideas, journal entries, drafts of texts to other
@@ -48,39 +49,34 @@ mid-token, e.g. with `.eyJ`). Treat the pair as one link.
 Skip workout logs (lists of exercises, reps, runs) entirely. He writes them for himself; don't
 list or mention them.
 
-If a note fits two buckets (a contest announcement he probably wants to enter), add the link to the
-doc and also list the todo. If you can't tell what a note means, quote it and ask.
+If a note fits two buckets (a contest announcement he probably wants to enter), treat it as reading
+and also list the todo. If you can't tell what a note means, quote it and ask.
 
-## 3. Add reading to the doc
+## 3. Check the reading reached the Reader
 
-The doc URL and tab IDs are in `~/.claude/docs/stack-doc.md` (private repo). Work todos (Redwood,
-research ideas tied to his job) go in his separate Redwood stack doc instead; the same note has its
-URL, layout, and how to add a sub-bullet. Load the
-`google-workspace` skill before the first Docs call.
+Don't file links anywhere. The Reader (`~/repos/reader`, the `reader` skill) reads these same notes
+every hour and puts the reading in the app. The Reading List tab of his Stack doc was deprecated on
+2026-12-28: never add to it.
 
-- Dedupe against every tab of the doc first, not only Reading List. He often files things by hand
-  before running this. Compare YouTube links by video id and other links without the query string.
-- Add one new section directly above the newest date header (below the `Pods:` block). The header
-  is today's date as `M/D/YY`, then one bullet per item in the order he sent them, then a blank
-  paragraph.
-- Each bullet is the bare URL, set as a link (`updateTextStyle` with `fields: "link"`; the API does
-  not auto-link). Strip tracking and gift-token query strings; keep ones that carry meaning
-  (`?v=`, `?commentId=`).
-- Add a short plain gloss after the URL only where the URL says nothing: YouTube
-  (`https://www.youtube.com/oembed?url=<url>&format=json` gives the title), arXiv ids, tweets if you
-  can get the text. Fix obvious typos in titles he typed.
-- One `update_doc` batch, guarded with `requiredRevisionId`, `tabId` on every range. Read the doc
-  again afterwards and check the bullet and link counts.
+For each reading link, run `uv run python -m reader.cli find "<part of the URL>"` in `~/repos/reader`.
+If some are missing, run `uv run python -m reader.cli morning >> ~/Library/Logs/reader.log 2>&1`
+there and look again. One that is still missing was sorted as not reading: add it with the `reader`
+skill.
+
+Work todos (Redwood, research ideas tied to his job) go in his separate Redwood stack doc, if he
+asks for them to be filed. `~/.claude/docs/stack-doc.md` (private repo) has its URL, layout, and
+how to add a sub-bullet. Load the `google-workspace` skill before the first Docs call.
 
 ## 4. Report
 
-In chat, in this order: the marker date, how many links went into the doc (and which you skipped
-as duplicates), a numbered todo list with the date of each note, then the other buckets. Group
+In chat, in this order: the marker date, how many reading links are in the Reader (and any that
+aren't), a numbered todo list with the date of each note, then the other buckets. Group
 todos that belong together. Then go through the todos with him one at a time.
 
 ## 5. Mark done
 
-When Robbie says the batch is handled, ask, then send the next marker:
+When Robbie says the batch is handled, ask. The Reader only sees notes that come after the last
+marker, so first run its job once more (the `morning` command in step 3), then send the next marker:
 
 ```bash
 python3 .claude/skills/todo-imessages/self_messages.py --mark-done

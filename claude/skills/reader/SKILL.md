@@ -9,8 +9,11 @@ argument-hint: "[question or search | URL to add]"
 
 # Reader
 
-The app is filled from the Reading List tab of Robbie's Stack doc by `~/repos/reader`. Run its
-commands from that folder as `uv run python -m reader.cli <command>`.
+`~/repos/reader` fills the app every hour from the links Robbie texts himself on iMessage or sends
+Klaus on Signal. Run its commands from that folder as `uv run python -m reader.cli <command>`.
+
+The Reading List tab of his Stack doc was the list until 2026-12-28 and is deprecated. What it held
+is still in the app. Never add to it.
 
 ## Is it in there?
 
@@ -25,13 +28,11 @@ If it isn't there, give him the primary link and its publication date, and offer
 
 Link the document itself, not coverage of it.
 
-1. Call the Google Docs connector's `read_doc` on the Stack doc (ID in `~/.claude/docs/stack-doc.md`).
-   The result is saved to a file because it's large.
-2. `file SAVED_FILE "URL" "URL a few words of his own"` prints the arguments for `update_doc`, and
-   any links that were already listed. Add a note only if Robbie gave one.
-3. Call `update_doc` with exactly those arguments. If the revision is rejected, start again from 1.
-4. Run `morning >> ~/Library/Logs/reader.log 2>&1` in the background. It fetches the text, records
+1. `add "URL"`, or `add "URL" a few words of his own`. Add a note only if Robbie gave one.
+2. Run `morning >> ~/Library/Logs/reader.log 2>&1` in the background. It fetches the text, records
    the audio, and copies both to the phone if it's in reach (otherwise iCloud Drive does). Without
-   this step the links arrive at 5:30 the next morning.
-5. When it's done, run `find` for each link. `article` means readable offline; `link` means the fetch
+   this step the link arrives with the next hourly run, at half past.
+3. When it's done, run `find` for each link. `article` means readable offline; `link` means the fetch
    failed, and `data/records.json` says why. Tell Robbie which he got.
+
+Robbie adds links himself by texting them to himself or to Klaus; those need nothing from you.
