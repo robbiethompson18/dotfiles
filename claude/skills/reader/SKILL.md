@@ -36,3 +36,11 @@ Link the document itself, not coverage of it.
    failed, and `data/records.json` says why. Tell Robbie which he got.
 
 Robbie adds links himself by texting them to himself or to Klaus; those need nothing from you.
+
+## Priority
+
+Every item has a priority from P0 (read first) to P3, P2 unless set, and the app lists unread items
+in that order. `priority N "TEXT"` sets it for every item with TEXT in its title or URL, prints
+what it changed, and publishes. Run `find "TEXT"` first to see what would match; its second column
+is the current priority. Then `push` copies the list to the phone if it's in reach. Robbie also
+changes priorities in the app, and the later change counts.
