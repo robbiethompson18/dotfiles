@@ -15,6 +15,13 @@ scaffolded toolchain for Python, TypeScript, or both. The template `AGENTS.md` i
 `~/.claude/personal-repo-rules.md`, so the personal-repo conventions (docs layout, `CODE_SMELL.md`,
 Ruff, `prd`) apply without copying them into each repo.
 
+## Redwood work gets a folder, not a repo
+
+If the project is Redwood Research work, don't use this skill to create a repo. Add a folder under
+`~/repos/robbie-redwood/projects/` by following `~/repos/robbie-redwood/projects/AGENTS.md`. Robbie
+said on 2026-12-30 that Redwood work goes in that monorepo and that he is doing away with separate
+repos. Make a separate Redwood repo only if he asks for one in so many words.
+
 ## Arguments
 
 `/new-repo <name> [<description>] [--python|--ts|--both]`
