@@ -25,6 +25,9 @@ NOT write to `~/.claude/projects/.../memory/`** (or _/superspowers/_) unless Rob
 Cross-project rules go in this file only when Robbie explicitly asks — don't assume something is
 global.
 
+Ask Robbie for permission before editing any `AGENTS.md`, unless you are only adding a reference to
+another doc or note.
+
 ## Forking
 
 Sometimes Robbie will say something like "forked you", which means he forked the conversation and
