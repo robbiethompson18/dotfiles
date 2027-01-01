@@ -231,6 +231,9 @@ convention (`{project-id}_{owner-id}_{label}_kill-{YYYY-MM-DD}`, hyphens between
 section), with an expiry and a spend limit, and store it without printing it where the API keys
 note (under Docs) says. Robbie types any emailed verification code himself.
 
+Do not start a Redwood Claude Code session without Robbie's explicit permission; never assume
+permission is implied by the nature of the task.
+
 API keys live in the "Agents-Personal" 1Password vault, which agents read without Touch ID. Run
 `agent-secret list`, then `agent-secret run NAME -- <cmd>`, which keeps the value out of your
 transcript. Never take a key from another repo's `.env`; if one is missing, ask Robbie to add it.
