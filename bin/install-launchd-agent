@@ -2,12 +2,14 @@
 # install-launchd-agent <name>: installs (or reinstalls) one of the background agents in launchd/.
 # On macOS it copies launchd/com.robert.<name>.plist into ~/Library/LaunchAgents and (re)loads it.
 # Linux has no launchd: agent-reaper gets an equivalent systemd user unit, and the macOS-only agents
-# (oom-guard, main-checkout-pull, backlight-keys, claude-rc, lid-watch, claude-tasks) are skipped.
+# (oom-guard, main-checkout-pull, backlight-keys, claude-rc, lid-watch, claude-tasks, klaus-serve) are
+# skipped.
 #
-# install.sh runs this for every agent except four that are installed by hand: main-checkout-pull,
+# install.sh runs this for every agent except five that are installed by hand: main-checkout-pull,
 # which only makes sense on the Mac that has those checkouts, claude-rc (see bin/claude-rc), which
 # needs a one-time interactive prompt answered first, and lid-watch (`lid watch on`), which needs
-# `lid setup` first, and claude-tasks, which must run on only one Mac or Robbie gets every text twice.
+# `lid setup` first, and claude-tasks, which must run on only one Mac or Robbie gets every text twice,
+# and klaus-serve, which must too or both Macs answer each Signal chat message.
 
 set -e
 

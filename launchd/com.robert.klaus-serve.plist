@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.robert.klaus-serve</string>
+
+    <!-- Receives Robbie's Signal messages and hands chat messages to their Claude Code sessions.
+         See bin/klaus. Install on one Mac only: both are linked to the Signal account and get
+         every message, so two of these would prompt two sessions. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/robbie/repos/dotfiles/bin/klaus</string>
+        <string>serve</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/robbie/repos/dotfiles/bin:/Users/robbie/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/robbie/Library/Logs/klaus-serve.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/robbie/Library/Logs/klaus-serve.log</string>
+</dict>
+</plist>

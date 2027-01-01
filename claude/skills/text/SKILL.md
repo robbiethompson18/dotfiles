@@ -36,3 +36,19 @@ asked a question, check `klaus replies` before you next act on it. His answer ma
 session itself.
 
 If he should look right away, ring him too with the `call` skill.
+
+## Chats
+
+A session can have its own Signal chat with Robbie, a group holding only him and Klaus:
+
+```bash
+~/repos/dotfiles/bin/klaus new-chat <name> <session id> <directory the session was started in>
+~/repos/dotfiles/bin/klaus chat <name> "<message>"
+```
+
+What he writes in a chat resumes that session headless with his message as the prompt, and the
+session's final message is sent back to the chat. A prompt that starts `[Signal chat "<name>"]` is
+one of these: answer it as a phone text, and use `klaus chat <name>` only for something he should
+hear before the turn ends. This needs `klaus serve` running, which launchd keeps up on
+`Roberts-MacBook-Pro` only (`install-launchd-agent klaus-serve`), so a chat's session lives there.
+The header of `bin/klaus` has the rest.
