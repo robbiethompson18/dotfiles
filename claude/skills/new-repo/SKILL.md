@@ -18,7 +18,7 @@ Ruff, `prd`) apply without copying them into each repo.
 ## Redwood work gets a folder, not a repo
 
 If the project is Redwood Research work, don't use this skill to create a repo. Add a folder under
-`~/repos/robbie-redwood/projects/` by following `~/repos/robbie-redwood/projects/AGENTS.md`. Robbie
+`~/repos/robbie-redwood-monorepo/projects/` by following `~/repos/robbie-redwood-monorepo/projects/AGENTS.md`. Robbie
 said on 2026-12-30 that Redwood work goes in that monorepo and that he is doing away with separate
 repos. Make a separate Redwood repo only if he asks for one in so many words.
 
